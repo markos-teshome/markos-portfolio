@@ -1,0 +1,37 @@
+export const forms = {
+  contact: {
+    name: 'Full name',
+    email: 'Email address',
+    inquiryType: 'What is this about?',
+    subject: 'Subject',
+    message: 'Message',
+    openAsEmail: 'Open as email',
+    send: 'Send message',
+    sending: 'Sending',
+    draftNote: 'This opens a draft in your email app. Nothing is sent until you send it there.',
+    sentToast: 'Message sent.',
+    sent: 'Your message was sent. I will reply by email.',
+    notSentYet: 'Your message has not been sent yet. If no email draft opened, copy the message and send it to',
+    failed: 'Your message was not sent. Try again, or email {{email}}.',
+    copyMessage: 'Copy message',
+    messageCopied: 'Message copied.',
+    inquiryLine: 'Inquiry type: {{type}}',
+  },
+  inquiries: {
+    employment: 'Employment opportunity',
+    freelance: 'Freelance project',
+    academic: 'Academic collaboration',
+    research: 'Research collaboration',
+    networking: 'Professional networking',
+    other: 'Something else',
+  },
+  /** Keys are the messages used in the validation schema. */
+  errors: {
+    name: 'Enter your full name.',
+    email: 'Enter an email address like name@example.com.',
+    inquiryType: 'Choose what this is about.',
+    subject: 'Enter a subject.',
+    messageShort: 'Write at least 20 characters so I can reply usefully.',
+    tooLong: 'This is too long. Please shorten it.',
+  },
+};

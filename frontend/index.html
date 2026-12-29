@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--seo:start-->
+    <title>Markos Teshome Shiferaw | Software Engineer and Full-Stack Developer</title>
+    <!--seo:end-->
+    <meta name="author" content="Markos Teshome Shiferaw" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Markos Teshome Shiferaw" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f8fafc" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Runs before first paint so the page never flashes the wrong theme.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('mt-theme');
+        } catch (e) {}
+        var theme =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', theme === 'light' ? '#f8fafc' : '#070b14');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 2rem; font-family: sans-serif">
+        Markos Teshome Shiferaw, Software Engineer, Addis Ababa, Ethiopia. This site needs JavaScript.
+        Email: <a href="mailto:zeanbesa7066@gmail.com">zeanbesa7066@gmail.com</a>
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

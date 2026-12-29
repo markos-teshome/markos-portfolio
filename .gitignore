@@ -1,0 +1,69 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment variables (examples are safe to commit)
+.env
+.env.*
+!.env.example
+
+# Python / Django (future backend)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+backend/media/
+backend/staticfiles/
+
+# Local databases
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# Private reference material and local assistant configuration
+references/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs and temporary files
+logs/
+*.log
+npm-debug.log*
+*.tmp
+*.temp
+tmp/
+.cache/
+
+# Operating system
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+
+# Development screenshots
+screenshots/

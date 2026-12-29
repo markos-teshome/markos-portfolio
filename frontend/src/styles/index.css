@@ -1,0 +1,537 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Two sources for Ethiopic. English pages show only a few letters, so they use a
+   small subset. Amharic pages load the full font (see html[lang='am'] below). */
+@font-face {
+  font-family: 'Ethiopic Subset';
+  src: url('../assets/fonts/noto-sans-ethiopic-subset.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+1200-139F;
+}
+@font-face {
+  font-family: 'Ethiopic Full';
+  src: url('@fontsource-variable/noto-sans-ethiopic/files/noto-sans-ethiopic-ethiopic-wght-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F;
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------- Tokens ---------- */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --bg-alt: #eef3fa;
+  --surface: #ffffff;
+  --ink: #101c33;
+  --muted: #475569;
+  --line: #d9e2ee;
+  --line-strong: #7688a1;
+
+  --brand: #2563eb;
+  --brand-solid: #2563eb;
+  --brand-solid-hover: #1d4fc4;
+  --brand-text: #1d4ed8;
+  --brand-faint: #dfe9fd;
+  --indigo: #4f46e5;
+  --accent: #0d9488;
+  --accent-text: #0f766e;
+  --award: #855808;
+  --award-faint: #f8edd3;
+  --positive: #047857;
+  --danger: #be123c;
+
+  /* Research band: a quiet indigo tint instead of another navy block. */
+  --band: #ecedfc;
+  --band-line: #cfd1f3;
+  --band-cell: #ffffff;
+
+  --glow-a: rgb(37 99 235 / 0.1);
+  --glow-b: rgb(13 148 136 / 0.08);
+  --shadow-card: 0 1px 2px rgb(16 28 51 / 0.05), 0 8px 24px -12px rgb(16 28 51 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(16 28 51 / 0.06), 0 24px 48px -20px rgb(16 28 51 / 0.28);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #070b14;
+  --bg-alt: #0c1424;
+  --surface: #13213a;
+  --ink: #f8fafc;
+  --muted: #b3c0d4;
+  --line: #22324f;
+  --line-strong: #6b7f9f;
+
+  --brand: #60a5fa;
+  --brand-solid: #2563eb;
+  --brand-solid-hover: #3b76f0;
+  --brand-text: #8fbdfc;
+  --brand-faint: #1a2f55;
+  --indigo: #818cf8;
+  --accent: #38bdf8;
+  --accent-text: #38bdf8;
+  --award: #d4a853;
+  --award-faint: #2d2616;
+  --positive: #34d399;
+  --danger: #fda4af;
+
+  --band: #12143a;
+  --band-line: #2e3270;
+  --band-cell: #1a1d4d;
+
+  --glow-a: rgb(59 130 246 / 0.16);
+  --glow-b: rgb(79 70 229 / 0.12);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 24px 48px -20px rgb(0 0 0 / 0.7);
+}
+
+/* Each project illustration sits on its own tint. */
+:root {
+  --t-paper: #ffffff;
+  --t-ink: #101c33;
+
+  /* Solid colour panels, the same in both themes. */
+  --panel-from: #2158d8;
+  --panel-to: #4a3fd6;
+  --panel-tile: #4f46e5;
+  --on-panel: #1b2f78;
+  --on-panel-hover: #e6ecff;
+}
+.tint-blue {
+  --t-bg: #dce8fd;
+  --t-soft: #b9d1fb;
+  --t-main: #2563eb;
+  --t-accent: #0d9488;
+}
+.tint-teal {
+  --t-bg: #d5efea;
+  --t-soft: #a5ddd4;
+  --t-main: #0d8478;
+  --t-accent: #4f46e5;
+}
+.tint-indigo {
+  --t-bg: #e4e4fc;
+  --t-soft: #c5c4f7;
+  --t-main: #4f46e5;
+  --t-accent: #0ea5b7;
+}
+.tint-amber {
+  --t-bg: #f6ead0;
+  --t-soft: #ecd3a0;
+  --t-main: #a16a0c;
+  --t-accent: #2563eb;
+}
+.tint-slate {
+  --t-bg: #e3e9f2;
+  --t-soft: #c3cfdf;
+  --t-main: #3d5373;
+  --t-accent: #2563eb;
+}
+[data-theme='dark'] {
+  --t-paper: #dde7f8;
+  --t-ink: #050914;
+
+  .tint-blue {
+    --t-bg: #10244a;
+    --t-soft: #1f3f7a;
+    --t-main: #60a5fa;
+    --t-accent: #2dd4bf;
+  }
+  .tint-teal {
+    --t-bg: #0b2b2d;
+    --t-soft: #15494a;
+    --t-main: #3cc4b4;
+    --t-accent: #a5b4fc;
+  }
+  .tint-indigo {
+    --t-bg: #1b1b4b;
+    --t-soft: #312f7a;
+    --t-main: #9094fa;
+    --t-accent: #38bdf8;
+  }
+  .tint-amber {
+    --t-bg: #2c2210;
+    --t-soft: #4c3b18;
+    --t-main: #d4a853;
+    --t-accent: #60a5fa;
+  }
+  .tint-slate {
+    --t-bg: #18253c;
+    --t-soft: #2a3c5b;
+    --t-main: #94a9c9;
+    --t-accent: #60a5fa;
+  }
+}
+
+:root {
+  --ethiopic: 'Ethiopic Subset', 'Ethiopic Full';
+  --fs-display: clamp(2.625rem, 1.35rem + 4.6vw, 5rem);
+  --lh-display: 1.01;
+  --fs-title: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  --fs-heading: clamp(2rem, 1.55rem + 1.7vw, 3rem);
+  --fs-lead: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+  --track: -0.03em;
+}
+
+/* Ethiopic letters are wider and taller than Latin ones, and are not tracked in. */
+html[lang='am'] {
+  --ethiopic: 'Ethiopic Full';
+  --fs-display: clamp(2.25rem, 1.3rem + 3.4vw, 4.25rem);
+  --lh-display: 1.16;
+  --fs-title: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
+  --fs-heading: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+  --fs-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --track: 0;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-solid-hover: var(--brand-solid-hover);
+  --color-brand-text: var(--brand-text);
+  --color-brand-faint: var(--brand-faint);
+  --color-indigo: var(--indigo);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-award: var(--award);
+  --color-award-faint: var(--award-faint);
+  --color-positive: var(--positive);
+  --color-danger: var(--danger);
+  --color-band: var(--band);
+  --color-band-line: var(--band-line);
+  --color-band-cell: var(--band-cell);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+
+  --font-sans: 'Inter Variable', var(--ethiopic), system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', var(--ethiopic), system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', var(--ethiopic), ui-monospace, monospace;
+
+  --text-display: var(--fs-display);
+  --text-display--line-height: var(--lh-display);
+  --text-display--letter-spacing: var(--track);
+  --text-title: var(--fs-title);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: var(--track);
+  --text-heading: var(--fs-heading);
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: var(--track);
+  --text-lead: var(--fs-lead);
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: calc(var(--track) / 2);
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang='am'] body {
+    line-height: 1.8;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--brand-solid);
+    color: #fff;
+  }
+}
+
+/* ---------- Components ---------- */
+
+@layer components {
+  /* Underline that draws in from the left. Add to inline links. */
+  .link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    padding-bottom: 1px;
+    transition: background-size 220ms ease-out;
+  }
+  .link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+
+  /* A row of woven diamonds, the one decorative motif used across the site. */
+  .tibeb {
+    height: 16px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M14 0h4v2h-4zM10 2h4v2h-4zM18 2h4v2h-4zM6 4h4v2H6zM22 4h4v2h-4zM14 4h4v2h-4zM2 6h4v4H2zM26 6h4v4h-4zM10 6h12v4H10zM6 10h4v2H6zM22 10h4v2h-4zM14 10h4v2h-4zM10 12h4v2h-4zM18 12h4v2h-4zM14 14h4v2h-4z'/%3E%3C/svg%3E")
+      0 0 / 32px 16px repeat;
+  }
+
+  .tibeb-panel {
+    height: auto;
+    mask-size: 80px 40px;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Soft light behind page tops. Reaches up behind the transparent header and fades out below. */
+  .hero-light {
+    position: relative;
+    isolation: isolate;
+    margin-top: -4rem;
+    padding-top: 4rem;
+  }
+  .hero-light::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(48rem 34rem at 82% 30%, var(--glow-a), transparent 70%),
+      radial-gradient(36rem 26rem at 8% 85%, var(--glow-b), transparent 70%);
+    mask: linear-gradient(#000 55%, transparent);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0.7rem 0.875rem;
+    font-size: 1rem;
+    transition: border-color 150ms;
+  }
+  .field:hover {
+    border-color: var(--ink);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  /* Disclosure rows open smoothly where the browser supports it. */
+  .details {
+    interpolate-size: allow-keywords;
+  }
+  .details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 240ms ease-out,
+      content-visibility 240ms allow-discrete;
+  }
+  .details[open]::details-content {
+    block-size: auto;
+  }
+  .details summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes rise-in {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+@keyframes portrait-in {
+  from {
+    transform: translate(-14px, -14px);
+  }
+}
+@keyframes page-in {
+  from {
+    transform: translateY(6px);
+    opacity: 0.4;
+  }
+}
+@keyframes drop-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.rise-in {
+  animation: rise-in 400ms ease-out backwards;
+}
+.portrait-in {
+  animation: portrait-in 600ms cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+.page-in {
+  animation: page-in 220ms ease-out;
+}
+.drop-in {
+  animation: drop-in 160ms ease-out;
+}
+
+/* Reading progress on long case studies, driven by scroll without JavaScript. */
+.read-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    position: fixed;
+    inset: 4rem 0 auto;
+    z-index: 39;
+    height: 2px;
+    background: var(--brand);
+    transform-origin: 0 50%;
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Applied by ThemeProvider only while the theme is changing. */
+.theme-transition,
+.theme-transition * {
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    fill 220ms ease,
+    stroke 220ms ease !important;
+}
+
+/* Modal dialogs: mobile menu, command palette and image viewer. */
+.modal {
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.modal[open] {
+  opacity: 1;
+  transform: none;
+}
+.modal::backdrop {
+  background: rgb(4 8 18 / 0.6);
+}
+.modal-viewer::backdrop {
+  background: rgb(4 8 18 / 0.94);
+}
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::details-content {
+    /* Not a tiny duration: that would make every property on every element animate for a frame. */
+    animation: none !important;
+    transition: none !important;
+  }
+  .read-progress {
+    display: none;
+  }
+}
+
+/* ---------- Print: the resume pages use light tokens and fit A4 ---------- */
+
+@page {
+  size: A4;
+  margin: 14mm 15mm;
+}
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-alt: #ffffff;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --brand: #1d4ed8;
+    --brand-text: #1d4ed8;
+    --shadow-card: none;
+  }
+  header.site-header,
+  footer.site-footer {
+    display: none;
+  }
+  .resume {
+    font-size: 9.5pt;
+    line-height: 1.42;
+  }
+  .resume h2 {
+    break-after: avoid;
+  }
+}
