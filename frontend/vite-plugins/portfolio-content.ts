@@ -23,6 +23,17 @@ export async function loadPublishedContent(locale: string) {
   return { content: prepare.prepareContent(content), dependencies: [...dependencies, path('data/index.ts')] };
 }
 
+/** What the published site needs from the API at build time. Fails the build rather than using local content. */
+export async function fetchPublishedRoutes(apiBaseUrl: string) {
+  const load = async (path: string) => {
+    const response = await fetch(new URL(path, apiBaseUrl), { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    if (!response?.ok) throw new Error(`The build needs ${new URL(path, apiBaseUrl)}, which did not answer correctly.`);
+    return response.json() as Promise<unknown>;
+  };
+  const [projects, profile] = await Promise.all([load('projects/?lang=en'), load('profile/?lang=en')]);
+  return { projects, profile } as Pick<PortfolioContent, 'projects' | 'profile'>;
+}
+
 /**
  * Serves `virtual:portfolio-content/<locale>`. Drafts are filtered out here, in
  * Node, so they are never part of the browser bundle. With the API as the

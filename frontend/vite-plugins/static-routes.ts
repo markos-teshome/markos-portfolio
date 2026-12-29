@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { seo } from '../src/locales/en/seo.ts';
 import { allRouteMeta, type RouteMeta } from '../src/utils/seo.ts';
-import { loadPublishedContent } from './portfolio-content.ts';
+import { fetchPublishedRoutes, loadPublishedContent } from './portfolio-content.ts';
 
 const escape = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -33,8 +33,11 @@ function headFor(meta: RouteMeta, siteUrl: string): string {
  * the build, this writes one HTML file per known route with the right title,
  * description and social tags, plus robots.txt and (when VITE_SITE_URL is set)
  * sitemap.xml. The page body is still rendered by React.
+ *
+ * With the API as the source, projects are read from it during the build. Projects added later
+ * work at once, but get their own HTML head only at the next build.
  */
-export function staticRoutes(siteUrl: string): Plugin {
+export function staticRoutes(siteUrl: string, apiBaseUrl: string | null): Plugin {
   let outDir = '';
   return {
     name: 'portfolio-static-routes',
@@ -47,7 +50,7 @@ export function staticRoutes(siteUrl: string): Plugin {
       const marker = /<!--seo:start-->[\s\S]*?<!--seo:end-->/;
       if (!marker.test(template)) throw new Error('index.html is missing the seo:start / seo:end markers');
 
-      const { content } = await loadPublishedContent('en');
+      const content = apiBaseUrl ? await fetchPublishedRoutes(apiBaseUrl) : (await loadPublishedContent('en')).content;
       const routes = allRouteMeta(seo, content.projects, content.profile.fullName);
       for (const meta of routes) {
         const file = join(outDir, meta.path, 'index.html');

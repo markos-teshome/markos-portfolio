@@ -1,6 +1,6 @@
 /**
- * Shapes of all portfolio content. The future Django API returns the same shapes,
- * already translated for the requested language (see references/BACKEND_REQUIREMENTS.md).
+ * Shapes of all portfolio content. The Django API returns the same shapes,
+ * already translated for the requested language (see backend/content/serializers.py).
  */
 
 /** Editorial controls shared by everything that will be managed in the admin. */
@@ -26,6 +26,8 @@ export interface Profile {
   identities: string[];
   languages: { name: string; level: string }[];
   intro: string;
+  /** Replaces the portrait in public/images. Set in the dashboard. */
+  portrait?: ContentImage;
   /** Optional second photo for the About page, e.g. from graduation. */
   aboutImage?: ContentImage;
   resumeSummary: string;
@@ -47,6 +49,8 @@ export interface WebsiteSettings {
   homepageProjects: number;
   /** Providers studied with whose certificate titles are not confirmed yet. */
   otherTrainingProviders: string[];
+  /** How long contact messages are kept. Only sent by the API, which is what stores them. */
+  messageRetentionDays?: number;
 }
 
 export interface Highlight extends Publishable {

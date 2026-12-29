@@ -2,7 +2,7 @@
 
 Personal portfolio website of Markos Teshome Shiferaw, a software engineer in Addis Ababa, Ethiopia.
 
-The frontend is complete and runs on its own. The backend is planned and not yet implemented.
+The frontend runs on its own with local content, or with the Django backend.
 
 ## Repository layout
 
@@ -14,14 +14,14 @@ frontend/              React application
   src/
     data/              All site content, typed, including unpublished drafts
     locales/           English and Amharic interface text, and Amharic content
-    types/             Content types, shared with the future API
+    types/             Content types, which the API follows
     services/          Loading and preparing content, API client, contact form
     components/        art, common, layout and ui components
     sections/          Homepage sections
     pages/             One file per route
     context/           Theme, language and content providers
     styles/            Design tokens and global styles
-backend/               Reserved for the future API
+backend/               Django API, contact inbox and private dashboard
 ```
 
 ## Stack
@@ -83,19 +83,26 @@ Copy `frontend/.env.example` to `frontend/.env.local`. All `VITE_` values are pu
 | `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api/v1/` | API address, used only in `api` mode |
 | `VITE_SITE_URL` | empty | Production origin. Enables canonical URLs, absolute social tags and the sitemap |
 
-In `local` mode the contact form opens an email draft. It does not send messages itself.
+In `local` mode the contact form opens an email draft. It does not send messages itself. In `api` mode the backend stores
+the message.
 
 ## Hosting
 
 `frontend/vercel.json` handles direct visits to nested routes. When importing the repository into
 Vercel, set the root directory to `frontend`.
 
-## Planned backend
+## Backend
 
-Django and Django REST Framework with PostgreSQL, managed through Django Admin. The API should return
-the shapes in `frontend/src/types/content.ts`. The client that reads it is `frontend/src/services/api.ts`,
-which also lists the endpoints. In `api` mode no local content is included in the build, and the site shows
-an error with a retry button if the API cannot be reached.
+Django REST Framework API and a private dashboard for all content, with SQLite for development and PostgreSQL for
+production. Setup, commands and the production checklist are in [backend/README.md](backend/README.md).
+
+| Command (in `frontend/`) | Content from |
+| --- | --- |
+| `npm run dev`, `npm run build` | `src/data` |
+| `npm run dev:api`, `npm run build:api` | The API at `VITE_API_BASE_URL` |
+
+In API mode no local content is included in the build, and the site shows an error with a retry button if the API cannot
+be reached. `npm run test:api` runs browser tests against a disposable Django server.
 
 ## Licences
 

@@ -24,7 +24,7 @@ function defaultsFrom(params: URLSearchParams, services: Service[]): Partial<Con
 export function ContactPage() {
   usePageSeo('contact');
   const { t } = useTranslation();
-  const { contact, services } = usePortfolio();
+  const { contact, services, settings } = usePortfolio();
   const [params] = useSearchParams();
   const copy = useCopy();
 
@@ -42,7 +42,12 @@ export function ContactPage() {
             {t('pages.contact.formTitle')}
           </h2>
           {/* Keyed so arriving with another inquiry type resets the prefilled fields. */}
-          <ContactForm key={params.toString()} recipient={contact.email} defaults={defaultsFrom(params, services)} />
+          <ContactForm
+            key={params.toString()}
+            recipient={contact.email}
+            defaults={defaultsFrom(params, services)}
+            retentionDays={settings.messageRetentionDays}
+          />
         </section>
         <section aria-labelledby="direct-title" className="card p-6 sm:p-8">
           <h2 id="direct-title" className="text-2xl">

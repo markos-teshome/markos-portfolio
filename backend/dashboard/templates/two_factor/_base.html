@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{% endblock %} | Portfolio dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{% static "admin/css/base.css" %}">
+  <link rel="stylesheet" href="{% static "admin/css/dark_mode.css" %}">
+  <link rel="stylesheet" href="{% static "dashboard/dashboard.css" %}">
+  {% block extra_media %}{% endblock %}
+</head>
+<body class="account">
+<main>
+  <p class="account-name"><a href="{% url 'admin:index' %}">Portfolio dashboard</a></p>
+  {% block content_wrapper %}{% block content %}{% endblock %}{% endblock %}
+</main>
+</body>
+</html>

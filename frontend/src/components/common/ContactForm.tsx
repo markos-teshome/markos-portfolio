@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
 import { useApi } from '@/services/config';
 import {
+  ContactError,
   contactSchema,
   formatMessage,
   submitContact,
@@ -54,9 +55,11 @@ function Field({ id, label, error, className, children }: FieldProps) {
 interface Props {
   recipient: string;
   defaults?: Partial<ContactValues>;
+  /** How long the server keeps messages, shown before sending. */
+  retentionDays?: number;
 }
 
-export function ContactForm({ recipient, defaults }: Props) {
+export function ContactForm({ recipient, defaults, retentionDays }: Props) {
   const { t } = useTranslation();
   const copy = useCopy();
   const [outcome, setOutcome] = useState<ContactOutcome | null>(null);
@@ -90,8 +93,9 @@ export function ContactForm({ recipient, defaults }: Props) {
       } else {
         window.location.assign(result.mailto);
       }
-    } catch {
-      toast.error(t('forms.contact.failed', { email: recipient }));
+    } catch (error) {
+      const reason = error instanceof ContactError ? error.reason : 'failed';
+      toast.error(t(`forms.contact.${reason}`, { email: recipient }), { duration: 10_000 });
     }
   };
 
@@ -136,7 +140,16 @@ export function ContactForm({ recipient, defaults }: Props) {
         {(props) => <textarea {...props} {...register('message')} rows={6} />}
       </Field>
 
+      {useApi && (
+        <div aria-hidden className="sr-only">
+          <input {...register('website')} type="text" tabIndex={-1} autoComplete="off" />
+        </div>
+      )}
+
       <div className="sm:col-span-2">
+        {useApi && retentionDays !== undefined && (
+          <p className="mb-4 text-[0.9375rem] text-muted">{t('forms.contact.stored', { days: retentionDays })}</p>
+        )}
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? <LoaderCircle aria-hidden className="animate-spin" /> : <Send aria-hidden />}
           {t(isSubmitting ? 'forms.contact.sending' : useApi ? 'forms.contact.send' : 'forms.contact.openAsEmail')}

@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls %}
+{% block breadcrumbs %}<ol class="breadcrumbs"><li><a href="{% url 'admin:index' %}">Home</a></li><li><a href="{% url opts|admin_urlname:'change' item.pk %}">{{ item }}</a></li><li aria-current="page">Preview</li></ol>{% endblock %}
+{% block content %}
+<div id="content-main">
+<p class="switch">
+  <a href="?lang=en"{% if language == "en" %} aria-current="true"{% endif %}>English</a>
+  <a href="?lang=am"{% if language == "am" %} aria-current="true"{% endif %} lang="am">አማርኛ</a>
+  <a href="{% url opts|admin_urlname:'change' item.pk %}">Back to editing</a>
+</p>
+<p><strong>{% if published %}Published.{% else %}Draft. Only signed-in staff can see this.{% endif %}</strong>
+Everything below, and nothing else, is what visitors receive{% if not published %} once it is published{% endif %}. The website adds the design.</p>
+{% if blockers %}<h2>Before publishing</h2><ul class="errorlist">{% for text in blockers %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
+{% if notices %}<h2>Good to know</h2><ul>{% for text in notices %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
+<div class="module preview" lang="{{ language }}">{{ content }}</div>
+</div>
+{% endblock %}

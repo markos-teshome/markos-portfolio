@@ -1,0 +1,3 @@
+{% if widget.is_initial %}<p class="private-file">A private file is stored.{% if not widget.required %}
+<label><input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"> Remove it</label>{% endif %} To replace it, choose another:</p>{% endif %}
+<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>

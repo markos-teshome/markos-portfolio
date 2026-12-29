@@ -1,0 +1,4 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "dashboard/dashboard.css" %}">{% endblock %}
+{% block userlinks %}{% if user.is_verified %}<a href="{% url 'two_factor:profile' %}">Account security</a> / {% endif %}{{ block.super }}{% endblock %}

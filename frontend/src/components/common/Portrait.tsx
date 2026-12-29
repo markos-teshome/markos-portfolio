@@ -11,6 +11,7 @@ import { Logo } from './Logo';
 export function Portrait({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const own = profile.portrait && hasAsset(profile.portrait.src) ? profile.portrait : null;
   return (
     <div className="relative order-first w-full max-w-[15rem] pb-4 pr-4 sm:max-w-[20rem] lg:order-none lg:mx-auto lg:max-w-[28rem] lg:pb-6 lg:pr-6">
       <div
@@ -20,14 +21,14 @@ export function Portrait({ profile }: { profile: Profile }) {
         <div className="tibeb tibeb-panel absolute inset-0 text-white opacity-25" />
       </div>
       <figure className="portrait-in relative overflow-hidden rounded-[24px] border border-line bg-surface shadow-lift">
-        {hasAsset(PORTRAIT) ? (
+        {own || hasAsset(PORTRAIT) ? (
           <img
-            src={PORTRAIT}
-            alt={t('pages.hero.portraitAlt', { name: profile.fullName })}
+            src={own?.src ?? PORTRAIT}
+            alt={own?.alt ?? t('pages.hero.portraitAlt', { name: profile.fullName })}
             width={250}
             height={250}
             fetchPriority="high"
-            className="block aspect-square h-auto w-full"
+            className="block aspect-square h-auto w-full object-contain"
           />
         ) : (
           <div className="grid aspect-square place-items-center">

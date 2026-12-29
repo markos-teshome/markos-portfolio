@@ -1,0 +1,17 @@
+# Tested together on Python 3.14 (Windows). Install into backend/.venv only.
+Django==6.1.4
+djangorestframework==3.18.3
+django-cors-headers==4.9.0
+django-two-factor-auth==1.18.1
+django-otp==1.8.1
+django-formtools==2.7
+django-phonenumber-field==8.5.0
+phonenumbers==9.0.46
+qrcode==8.3.1
+pillow==13.0.0
+pypdf==7.4.2
+psycopg[binary]==3.3.11
+dj-database-url==3.2.0
+whitenoise==6.12.0
+waitress==3.0.2
+tzdata==2026.6

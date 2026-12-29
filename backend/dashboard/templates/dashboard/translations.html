@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<ol class="breadcrumbs"><li><a href="{% url 'admin:index' %}">Home</a></li><li aria-current="page">{{ title }}</li></ol>{% endblock %}
+{% block content %}
+<div id="content-main">
+<p>“Missing” shows English on the website. “Outdated” means the English changed after the Amharic was written.</p>
+<p>If the Amharic is right, or a missing text should stay in English, choose “Mark as checked”.</p>
+<p class="switch">
+  <a href="?"{% if not show %} aria-current="true"{% endif %}>All</a>
+  <a href="?show=outdated"{% if show == "outdated" %} aria-current="true"{% endif %}>Outdated</a>
+  <a href="?show=missing"{% if show == "missing" %} aria-current="true"{% endif %}>Missing</a>
+</p>
+{% if report %}
+<table id="translations">
+  <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Outdated</th><th scope="col">Missing</th><th scope="col">Checked</th></tr></thead>
+  <tbody>
+  {% for entry in report %}
+  <tr>
+    <th scope="row"><a href="{{ entry.url }}">{{ entry.item }}</a></th>
+    <td>{{ entry.kind }}</td>
+    <td>{{ entry.outdated|join:", " }}</td>
+    <td>{{ entry.missing|join:", " }}</td>
+    <td><form method="post">{% csrf_token %}<button type="submit" name="item" value="{{ entry.key }}" class="button" aria-label="Mark {{ entry.item }} as checked">Mark as checked</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Nothing to check.</p>{% endif %}
+</div>
+{% endblock %}

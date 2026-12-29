@@ -1,0 +1,61 @@
+/* Colours of the public site, in both of the admin's themes. */
+:root, html[data-theme="light"] { --primary: #0f766e; --secondary: #134e4a; --accent: #fde68a; --link-fg: #0f6b64; --link-selected-fg: #134e4a; --button-bg: #0f766e; --button-hover-bg: #115e59; --default-button-bg: #134e4a; --default-button-hover-bg: #0b3b37; --header-bg: #134e4a; --header-link-color: #fff; --breadcrumbs-bg: #0f766e; --breadcrumbs-fg: #e6fffb; --breadcrumbs-link-fg: #fff; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { --link-fg: #5eead4; --link-selected-fg: #99f6e4; } }
+html[data-theme="dark"] { --link-fg: #5eead4; --link-selected-fg: #99f6e4; }
+
+/* English and Amharic next to each other, and under each other on small screens. */
+.form-multiline > .fieldBox { flex: 1 1 22rem; min-width: 0; margin-right: 1.5rem; }
+.form-multiline > .fieldBox.checkbox-row, .form-multiline > .field-order, .form-multiline > .field-start, .form-multiline > .field-end { flex: 0 1 auto; }
+.form-multiline > .fieldBox label { width: 100%; }
+.form-multiline > .fieldBox.checkbox-row label { width: auto; }
+.aligned .form-multiline > .fieldBox .help { margin-left: 0; padding-left: 0; }
+.wide-text { width: 100% !important; box-sizing: border-box; max-width: 52rem; }
+.tabular .row-text, .tabular .wide-text { width: 100% !important; min-width: 9rem; box-sizing: border-box; }
+.tabular .field-url input { min-width: 17rem; }
+#result_list th[scope="row"], #result_list .field-title, #result_list .field-role, #result_list .field-name { min-width: 11rem; }
+.order-field { width: 4.5rem !important; }
+[lang="am"] { font-family: "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif; line-height: 1.6; }
+
+.order-tools { white-space: nowrap; }
+.order-tools button { min-width: 1.75rem; min-height: 1.75rem; margin: 0 1px; padding: 0; border: 1px solid var(--border-color); border-radius: 4px; background: var(--body-bg); color: var(--body-fg); cursor: pointer; }
+.order-tools .grip { cursor: grab; touch-action: none; }
+.order-tools button:focus-visible { outline: 2px solid var(--link-fg); outline-offset: 1px; }
+.is-moving { opacity: 0.55; }
+
+.thumb { max-width: 140px; max-height: 90px; border: 1px solid var(--border-color); border-radius: 4px; }
+.private-file { margin: 0 0 0.4rem; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.75rem; margin: 0 0 1.5rem; padding: 0; }
+.tiles li { list-style: none; }
+.tiles a { display: block; height: 100%; box-sizing: border-box; padding: 0.9rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; color: var(--body-fg); }
+.tiles a.waiting { border-left: 4px solid var(--primary); }
+.tiles strong { display: block; font-size: 1.6rem; line-height: 1.2; }
+
+/* The first page uses the full width. */
+.dashboard #content { width: auto; }
+.dashboard .colMS { margin-right: 320px; }
+.dashboard .app-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 1.5rem; align-items: start; }
+.dashboard .app-list .tiles { grid-column: 1 / -1; }
+.dashboard .app-list table { width: 100%; }
+@media (max-width: 1024px) { .dashboard .colMS { margin-right: 0; } }
+
+.switch a { display: inline-block; margin-right: 0.5rem; padding: 0.35rem 0.8rem; border: 1px solid var(--border-color); border-radius: 6px; }
+.switch a[aria-current] { background: var(--primary); color: #fff; }
+.preview { padding: 1rem; }
+.preview dt { margin-top: 0.75rem; font-weight: 600; }
+.preview dd { margin-left: 0; }
+.preview img { max-width: min(100%, 32rem); height: auto; border: 1px solid var(--border-color); }
+
+/* Signing in and two-factor pages */
+.account main { box-sizing: border-box; width: min(30rem, 100% - 2rem); margin: 3rem auto; padding: 1.5rem 2rem 2rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--body-bg); }
+.account-name { font-weight: 600; }
+.account table, .account td, .account th { border: 0; }
+.account table, .account tbody, .account tr, .account td, .account th { display: block; width: 100%; padding: 0; }
+.account tr { background: none; }
+.account td { margin: 0.25rem 0 1rem; }
+.account input:not([type="checkbox"], [type="radio"], [type="hidden"]) { box-sizing: border-box; width: 100%; min-height: 2.6rem; font-size: 1rem; }
+.account img { width: 100%; max-width: 16rem; background: #fff; }
+.account a { overflow-wrap: anywhere; }
+.account .btn { display: inline-block; padding: 0.6rem 1.1rem; border: 0; border-radius: 6px; background: var(--button-bg); color: #fff; cursor: pointer; }
+.account .btn[disabled], .account .btn-link { background: none; color: inherit; }
+.account .btn[disabled] { display: none; }

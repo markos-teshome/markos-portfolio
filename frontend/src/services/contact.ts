@@ -3,7 +3,6 @@ import type { Dictionary } from '@/locales/en';
 import { useApi } from './config';
 import { inquiryTypes } from './contact-types';
 
-
 export type ContactErrorKey = keyof Dictionary['forms']['errors'];
 const key = (name: ContactErrorKey) => name;
 
@@ -14,7 +13,18 @@ export const contactSchema = z.object({
   inquiryType: z.enum(inquiryTypes, key('inquiryType')),
   subject: z.string().trim().min(3, key('subject')).max(150, key('tooLong')),
   message: z.string().trim().min(20, key('messageShort')).max(3000, key('tooLong')),
+  /** Hidden from people. Only automated senders fill it in, and the server then refuses the message. */
+  website: z.string().optional(),
 });
+
+/** Why sending failed. Also the key of the text shown, under forms.contact. */
+export class ContactError extends Error {
+  readonly reason: 'failed' | 'unconfirmed' | 'rateLimited' | 'rejected';
+  constructor(reason: ContactError['reason']) {
+    super(reason);
+    this.reason = reason;
+  }
+}
 
 export type ContactValues = z.infer<typeof contactSchema>;
 

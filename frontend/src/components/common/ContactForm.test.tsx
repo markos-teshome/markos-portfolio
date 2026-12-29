@@ -43,7 +43,7 @@ describe('ContactForm', () => {
     render(<ContactForm recipient="me@example.com" />);
     const user = await fillForm();
     await user.click(screen.getByRole('button', { name: 'Open as email' }));
-    expect(screen.queryByText(/message was sent/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/message received/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Message')).toHaveValue('A message that is long enough.');
   });
 
@@ -60,6 +60,6 @@ describe('ContactForm', () => {
     await user.click(busy);
     expect(submit).toHaveBeenCalledTimes(1);
     finish({ status: 'sent' });
-    expect(await screen.findByText(/your message was sent/i)).toBeInTheDocument();
+    expect(await screen.findByText(/message received/i)).toBeInTheDocument();
   });
 });

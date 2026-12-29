@@ -27,6 +27,7 @@ export function AboutPage() {
     [t('pages.about.facts.languages'), list(profile.languages.map((item) => item.name))],
   ];
   const second = profile.aboutImage && hasAsset(profile.aboutImage.src) ? profile.aboutImage : null;
+  const portrait = profile.portrait && hasAsset(profile.portrait.src) ? profile.portrait : null;
 
   return (
     <>
@@ -55,13 +56,13 @@ export function AboutPage() {
                 {second.caption && <figcaption className="mt-2 text-[0.9375rem] text-muted">{second.caption}</figcaption>}
               </figure>
             ) : (
-              hasAsset(PORTRAIT) && (
+              (portrait || hasAsset(PORTRAIT)) && (
                 <img
-                  src={PORTRAIT}
-                  alt={t('pages.hero.portraitAlt', { name: profile.fullName })}
+                  src={portrait?.src ?? PORTRAIT}
+                  alt={portrait?.alt ?? t('pages.hero.portraitAlt', { name: profile.fullName })}
                   width={250}
                   height={250}
-                  className="size-56 rounded-2xl border border-line"
+                  className="size-56 rounded-2xl border border-line object-contain"
                 />
               )
             )}

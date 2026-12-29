@@ -1,0 +1,11 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if tiles %}
+<ul class="tiles" aria-label="Needs attention">
+  {% for tile in tiles %}
+  <li><a href="{{ tile.url }}"{% if tile.count %} class="waiting"{% endif %}><strong>{{ tile.count }}</strong> {{ tile.label }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{{ block.super }}
+{% endblock %}

@@ -1,10 +1,12 @@
 import files from 'virtual:public-assets';
+import { apiBaseUrl, localMediaPrefix, useApi } from '@/services/config';
 
 const available = new Set(files);
+const localMedia = localMediaPrefix(useApi, apiBaseUrl);
 
 export const PORTRAIT = '/images/profile.webp';
 
 /** True when the file exists in public/. Remote URLs are assumed to exist. */
 export function hasAsset(path: string): boolean {
-  return path.startsWith('https://') || available.has(path);
+  return path.startsWith('https://') || (localMedia !== null && path.startsWith(localMedia)) || available.has(path);
 }

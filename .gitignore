@@ -13,7 +13,7 @@ build/
 .env.*
 !.env.example
 
-# Python / Django (future backend)
+# Python / Django
 __pycache__/
 *.py[cod]
 .venv/
@@ -22,12 +22,16 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+# Local database, private uploads, public copies, exports, backups
+backend/var/
 backend/media/
 backend/staticfiles/
 
 # Local databases
 *.sqlite3
 *.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 *.db
 
 # Private reference material and local assistant configuration
