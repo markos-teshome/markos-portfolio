@@ -11,7 +11,7 @@ interface Props {
 
 export function SectionHeading({ id, title, intro, action, className }: Props) {
   return (
-    <div className={cn('mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 md:mb-10', className)}>
+    <div className={cn('mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 md:mb-14', className)}>
       <div className="max-w-2xl">
         <h2 id={id} className="text-heading">
           {title}

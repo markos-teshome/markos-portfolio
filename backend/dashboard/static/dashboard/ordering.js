@@ -19,6 +19,41 @@
     });
   }
 
+  /** Marks the first published screenshot, which is the one on the project card. */
+  function markCover(row) {
+    if (!row.closest('#images-group')) return;
+    const rows = rowsIn(row).filter((item) => !item.querySelector('.delete input:checked'));
+    const cover = rows.find((item) => item.querySelector('[id$="-published"]')?.checked);
+    for (const item of rowsIn(row)) {
+      item.classList.toggle('is-cover', item === cover);
+      item.querySelector('.cover-badge').hidden = item !== cover;
+      item.querySelector('.cover-button').hidden = item === cover;
+    }
+  }
+
+  function addCoverTools(row) {
+    const heading = row.querySelector('h3');
+    const badge = document.createElement('span');
+    badge.className = 'pill pill-published cover-badge';
+    badge.textContent = 'Cover';
+    const choose = button('Use as cover', 'Use as cover', () => {
+      const first = rowsIn(row)[0];
+      if (first !== row) first.before(row);
+      renumber(rowsIn(row));
+      const published = row.querySelector('[id$="-published"]');
+      if (published && !published.checked) {
+        published.checked = true; // The cover has to be public. The description is still required to save it.
+        published.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      markCover(row);
+      row.scrollIntoView({ block: 'nearest' });
+      row.querySelector('input:not([type="hidden"])')?.focus();
+    });
+    choose.className = 'cover-button btn';
+    heading.append(badge, choose);
+    row.addEventListener('change', () => markCover(row));
+  }
+
   function button(text, label, action) {
     const element = document.createElement('button');
     element.type = 'button';
@@ -36,6 +71,7 @@
     if (step < 0) other.before(row);
     else other.after(row);
     renumber(rowsIn(row));
+    markCover(row);
     control.focus();
   }
 
@@ -45,8 +81,8 @@
     row.dataset.sortable = 'true';
     const tools = document.createElement('span');
     tools.className = 'order-tools';
-    const up = button('↑', 'Move up', () => move(row, -1, up));
-    const down = button('↓', 'Move down', () => move(row, 1, down));
+    const up = button('▲', 'Move up', () => move(row, -1, up));
+    const down = button('▼', 'Move down', () => move(row, 1, down));
     const grip = button('⠿', 'Drag to reorder');
     grip.className = 'grip';
     grip.tabIndex = -1; // The arrow buttons do the same from the keyboard.
@@ -69,6 +105,7 @@
         document.removeEventListener('pointercancel', stop);
         row.classList.remove('is-moving');
         renumber(rowsIn(row));
+        markCover(row);
       };
       // On the document, because moving the row in the page would end a pointer capture on the grip.
       document.addEventListener('pointermove', drag);
@@ -77,10 +114,15 @@
     });
     tools.append(grip, up, down);
     input.after(tools);
+    if (row.closest('#images-group')) addCoverTools(row);
   }
 
   const selector = '#result_list tbody tr, .tabular tr.form-row, .inline-group .inline-related:not(.tabular)';
-  const prepareAll = () => document.querySelectorAll(selector).forEach(prepare);
+  const prepareAll = () => {
+    document.querySelectorAll(selector).forEach(prepare);
+    const image = document.querySelector('#images-group [data-sortable]');
+    if (image) markCover(image);
+  };
   document.addEventListener('DOMContentLoaded', prepareAll);
   document.addEventListener('formset:added', prepareAll);
 })();

@@ -1,4 +1,6 @@
-import type { Dictionary } from '../locales/en/index.ts';
+import type { seo as texts } from '../text/seo.ts';
+
+type SeoTexts = typeof texts;
 
 export interface RouteMeta {
   path: string;
@@ -19,7 +21,7 @@ export const pagePaths = {
 
 export type PageKey = keyof typeof pagePaths;
 
-export function pageMeta(seo: Dictionary['seo'], key: PageKey, name: string): RouteMeta {
+export function pageMeta(seo: SeoTexts, key: PageKey, name: string): RouteMeta {
   const { title, description } = seo[key];
   // The homepage leads with the name; other pages lead with their subject.
   return { path: pagePaths[key], title: key === 'home' ? `${name} | ${title}` : `${title} | ${name}`, description };
@@ -31,7 +33,7 @@ export function projectMeta(project: { slug: string; title: string; summary: str
 
 /** Every indexable route, used at build time for static heads and the sitemap. */
 export function allRouteMeta(
-  seo: Dictionary['seo'],
+  seo: SeoTexts,
   projects: { slug: string; title: string; summary: string }[],
   name: string,
 ): RouteMeta[] {

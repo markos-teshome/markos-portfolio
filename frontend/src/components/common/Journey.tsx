@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Button } from '@/components/ui/Button';
 import { usePortfolio } from '@/context/portfolio-context';
 import { useFormat } from '@/hooks/useFormat';
@@ -8,7 +8,7 @@ import { buildJourney, type JourneyEvent } from '@/utils/journey';
 
 const SHORT = 6;
 const markers: Record<JourneyEvent['kind'], string> = {
-  study: 'bg-indigo',
+  study: 'bg-link',
   work: 'bg-brand',
   leadership: 'bg-accent',
   award: 'bg-award',
@@ -16,7 +16,6 @@ const markers: Record<JourneyEvent['kind'], string> = {
 
 /** Study, work, leadership and awards on one line. Shows the latest events until expanded. */
 export function Journey() {
-  const { t } = useTranslation();
   const { month } = useFormat();
   const events = buildJourney(usePortfolio());
   const [expanded, setExpanded] = useState(false);

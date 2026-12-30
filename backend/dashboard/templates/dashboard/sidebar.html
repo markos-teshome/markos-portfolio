@@ -1,0 +1,26 @@
+{% load static studio %}
+{% if studio_menu %}
+<aside id="studio-sidebar" class="sidebar">
+  <a class="brand" href="{% url 'admin:index' %}"><img src="{% static "dashboard/logo.svg" %}" alt="" width="36" height="36"><span>Markos <small>Portfolio Studio</small></span></a>
+  <div class="menu-search">{% icon "search" %}<input type="search" data-menu-filter placeholder="Find a page" aria-label="Find a page in the menu"></div>
+  <nav aria-label="Dashboard">
+    {% for group in studio_menu %}
+    <details class="menu-group" id="{{ group.id }}" data-name="{{ group.name }}"{% if group.open %} open{% endif %}>
+      <summary>{{ group.name }}{% if group.count %} <span class="menu-count">{{ group.count }}<span class="visually-hidden"> new</span></span>{% endif %}{% icon "chevron-right" %}</summary>
+      <ul>
+        {% for item in group.items_list %}
+        <li>
+          {% if item.kind == "logout" %}
+          <form method="post" action="{% url 'admin:logout' %}" id="logout-form">{% csrf_token %}<button type="submit">{% icon item.icon %}<span>{{ item.label }}</span></button></form>
+          {% else %}
+          <a href="{{ item.url }}"{% if item.kind == "site" %} target="_blank" rel="noopener"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{% icon item.icon %}<span>{{ item.label }}</span>{% if item.count %}<span class="menu-count">{{ item.count }}<span class="visually-hidden"> new</span></span>{% endif %}</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </nav>
+</aside>
+<div class="sidebar-shade" data-toggle-sidebar hidden></div>
+{% endif %}

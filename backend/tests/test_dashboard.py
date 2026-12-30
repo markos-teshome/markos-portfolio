@@ -2,6 +2,7 @@ from base64 import b32decode
 
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
+from django.test import override_settings
 from django.urls import get_resolver, reverse
 from django_otp.oath import totp
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -113,6 +114,7 @@ class EditingTests(SiteTestCase):
     def add_url(self, model):
         return reverse(f"admin:content_{model}_add")
 
+    @override_settings(STUDIO_AMHARIC=True)
     def test_every_form_and_list_opens(self):
         for model in ("project", "projectcategory", "technologygroup", "technology", "experience", "leadership", "picture",
                       "award", "certification", "resume", "service", "highlight", "sociallink", "profile",
@@ -123,6 +125,7 @@ class EditingTests(SiteTestCase):
                 response = self.client.get(reverse(f"admin:content_{model}_changelist"), {"amharic": value})
                 self.assertIn(response.status_code, (200, 302), model)
 
+    @override_settings(STUDIO_AMHARIC=True)
     def test_whole_project_from_the_form(self):
         category = m.ProjectCategory.objects.create(key="web", name="Web", published=True)
         data = {
@@ -194,7 +197,9 @@ class EditingTests(SiteTestCase):
         url = reverse("admin:translations")
         self.assertContains(self.client.get(url), "Mobile")
         category = m.ProjectCategory.objects.get()
-        self.assertNotContains(self.client.post(url, {"item": f"projectcategory:{category.pk}"}, follow=True), ">Mobile</a>")
+        self.client.post(url, {"item": f"projectcategory:{category.pk}"})
+        self.assertNotContains(self.client.get(url, {"show": "missing"}), ">Mobile</a>")
+        self.assertContains(self.client.get(url, {"show": "done"}), ">Mobile</a>")
 
     def test_inbox(self):
         message = ContactMessage.objects.create(

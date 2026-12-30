@@ -1,5 +1,5 @@
 import { FileText } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { AcademicSummary } from '@/components/common/AcademicSummary';
 import { AwardList } from '@/components/common/AwardList';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -14,7 +14,6 @@ import { Research } from '@/sections/Research';
 
 export function AcademicPage() {
   usePageSeo('academic');
-  const { t } = useTranslation();
   const { period } = useFormat();
   const { education, projects, leadership } = usePortfolio();
   const finalProject = projects.find((project) => project.slug === education.finalProjectSlug);
@@ -47,7 +46,7 @@ export function AcademicPage() {
           </h2>
           <ul className="flex flex-wrap content-start gap-2.5">
             {education.coursework.map((subject) => (
-              <li key={subject} className="rounded-full border border-line bg-surface px-4 py-2 font-medium leading-snug">
+              <li key={subject} className="rounded-lg bg-bg-alt px-3.5 py-2 font-medium leading-snug">
                 {subject}
               </li>
             ))}
@@ -60,7 +59,7 @@ export function AcademicPage() {
               {t('pages.academic.finalProject')}
             </h2>
             <p className="mb-7 mt-3 max-w-2xl text-lg text-muted">{t('pages.academic.finalProjectText')}</p>
-            <ProjectCard project={finalProject} layout="wide" />
+            <ProjectCard project={finalProject} layout="feature" />
           </section>
         )}
       </Container>
@@ -92,11 +91,11 @@ export function AcademicPage() {
             {t('pages.academic.leadershipMore')}
           </ArrowLink>
         </section>
-        <section aria-labelledby="ambition-title" className="rounded-[28px] bg-brand-faint p-7 md:p-12 lg:col-span-2">
-          <h2 id="ambition-title" className="text-2xl md:text-3xl">
+        <section aria-labelledby="ambition-title" className="border-l-2 border-brand pl-6 md:pl-10 lg:col-span-2">
+          <h2 id="ambition-title" className="font-sans text-base font-medium text-muted">
             {t('pages.academic.ambition')}
           </h2>
-          <p className="mt-4 max-w-4xl text-lead">{education.ambition}</p>
+          <p className="mt-3 max-w-4xl font-display text-lead">{education.ambition}</p>
         </section>
       </Container>
     </>

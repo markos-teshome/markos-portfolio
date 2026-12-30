@@ -1,11 +1,10 @@
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/States';
 import { site } from '@/config/site';
 
 /** Shown by the router if a page throws or its code fails to load. */
 export function ErrorPage() {
-  const { t } = useTranslation();
   return (
     <main>
       <ErrorState

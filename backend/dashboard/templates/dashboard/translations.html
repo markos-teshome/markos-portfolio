@@ -1,29 +1,38 @@
 {% extends "admin/base_site.html" %}
-{% block breadcrumbs %}<ol class="breadcrumbs"><li><a href="{% url 'admin:index' %}">Home</a></li><li aria-current="page">{{ title }}</li></ol>{% endblock %}
+{% load studio %}
+{% block content_title %}<h1>{{ title }}</h1><p class="lead">A missing text shows English on the website. An outdated one was written before the English changed.</p>{% endblock %}
 {% block content %}
 <div id="content-main">
-<p>“Missing” shows English on the website. “Outdated” means the English changed after the Amharic was written.</p>
-<p>If the Amharic is right, or a missing text should stay in English, choose “Mark as checked”.</p>
-<p class="switch">
-  <a href="?"{% if not show %} aria-current="true"{% endif %}>All</a>
-  <a href="?show=outdated"{% if show == "outdated" %} aria-current="true"{% endif %}>Outdated</a>
-  <a href="?show=missing"{% if show == "missing" %} aria-current="true"{% endif %}>Missing</a>
-</p>
+<section class="card progress-card" aria-label="Progress">
+  <div class="progress-total"><strong class="figure">{{ progress.percent }}%</strong><span>{{ progress.done }} of {{ progress.total }} texts complete</span>
+  <progress max="100" value="{{ progress.percent }}" aria-label="All Amharic texts">{{ progress.percent }}%</progress></div>
+  <ul class="progress-parts">
+    <li><a href="{{ all_categories }}"{% if not chosen %} aria-current="true"{% endif %}><span>All categories</span><span>{{ progress.percent }}%</span></a></li>
+    {% for part in by_category %}<li><a href="{{ part.url }}"{% if part.current %} aria-current="true"{% endif %}><span>{{ part.label }}</span><span>{{ part.percent }}%</span></a></li>{% endfor %}
+  </ul>
+</section>
+<nav class="chips" aria-label="State">
+  {% for filter in filters %}<a href="{{ filter.url }}"{% if filter.current %} aria-current="true"{% endif %}>{{ filter.label }} <span>{{ filter.count }}</span></a>{% endfor %}
+</nav>
+<section class="card table-card">
 {% if report %}
-<table id="translations">
-  <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Outdated</th><th scope="col">Missing</th><th scope="col">Checked</th></tr></thead>
+<div class="scroll" tabindex="0" role="region" aria-label="Items"><table id="translations">
+  <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">State</th><th scope="col">Complete</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   {% for entry in report %}
   <tr>
-    <th scope="row"><a href="{{ entry.url }}">{{ entry.item }}</a></th>
-    <td>{{ entry.kind }}</td>
-    <td>{{ entry.outdated|join:", " }}</td>
-    <td>{{ entry.missing|join:", " }}</td>
-    <td><form method="post">{% csrf_token %}<button type="submit" name="item" value="{{ entry.key }}" class="button" aria-label="Mark {{ entry.item }} as checked">Mark as checked</button></form></td>
+    <th scope="row"><a href="{{ entry.url }}{{ query }}">{{ entry.item }}</a></th>
+    <td>{{ entry.kind|capfirst }}</td>
+    <td>{% if entry.outdated %}<span class="pill pill-outdated" title="{{ entry.outdated|join:', ' }}">{{ entry.outdated|length }} outdated</span>{% endif %}
+        {% if entry.missing %}<span class="pill pill-missing" title="{{ entry.missing|join:', ' }}">{{ entry.missing|length }} missing</span>{% endif %}
+        {% if not entry.outdated and not entry.missing %}<span class="pill pill-done">Complete</span>{% endif %}</td>
+    <td>{{ entry.percent }}%</td>
+    <td class="row-actions"><a class="btn" href="{{ entry.url }}{{ query }}" aria-label="Translate {{ entry.item }}">Translate</a>
+      {% if entry.outdated or entry.missing %}<form method="post">{% csrf_token %}<button type="submit" name="item" value="{{ entry.key }}" class="btn btn-quiet" aria-label="Mark {{ entry.item }} as checked" title="The Amharic is right as it is, and missing texts stay in English">Mark as checked</button></form>{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>
-</table>
-{% else %}<p>Nothing to check.</p>{% endif %}
-</div>
+</table></div>
+{% else %}<p>Nothing to check here.</p>{% endif %}
+</section></div>
 {% endblock %}

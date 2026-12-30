@@ -1,6 +1,6 @@
 import { Search, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { FilterButtons } from '@/components/common/FilterButtons';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ProjectCard } from '@/components/common/ProjectCard';
@@ -34,7 +34,6 @@ function Select({ id, label, value, onChange, children }: {
 
 export function ProjectsPage() {
   usePageSeo('projects');
-  const { t } = useTranslation();
   const { projects, categories, technologies } = usePortfolio();
   const options = filterOptions(projects, categories, technologies);
 
@@ -65,7 +64,7 @@ export function ProjectsPage() {
         label={t('nav.projects')}
       />
       <Container className="pb-16 md:pb-24">
-        <div className="card space-y-5 p-5 md:p-6">
+        <div className="space-y-5">
           <FilterButtons
             label={t('pages.projects.category')}
             options={[
@@ -142,11 +141,11 @@ export function ProjectsPage() {
         </div>
 
         <h2 className="sr-only">{t('pages.projects.listTitle')}</h2>
-        <div className="mt-6">
+        <div className="mt-10">
           {shown.length > 0 ? (
-            <ul className="grid gap-5 md:grid-cols-2">
+            <ul className="grid gap-x-10 gap-y-14 md:grid-cols-2">
               {shown.map((project) => (
-                <li key={project.slug}>
+                <li key={project.slug} className="rise-in">
                   <ProjectCard project={project} />
                 </li>
               ))}

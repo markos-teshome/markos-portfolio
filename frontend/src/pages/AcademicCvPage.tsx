@@ -1,12 +1,12 @@
 import { ResumeEntry, ResumeSection, ResumeSheet } from '@/components/common/Resume';
-import { useEnglishPortfolio } from '@/context/portfolio-context';
+import { usePortfolio } from '@/context/portfolio-context';
 import { usePageSeo } from '@/hooks/useSeo';
 import { formatMonth, formatPeriod } from '@/utils/format';
 
 export function AcademicCvPage() {
   usePageSeo('academicCv');
   const { profile, education, research, projects, awards, leadership, experience, certifications, technologies } =
-    useEnglishPortfolio();
+    usePortfolio();
   const finalProject = projects.find((project) => project.slug === education.finalProjectSlug);
   return (
     <ResumeSheet

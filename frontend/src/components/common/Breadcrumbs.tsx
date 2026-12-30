@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Link } from 'react-router';
 import { siteUrl } from '@/services/config';
 
@@ -8,7 +8,6 @@ interface Crumb {
 }
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const { t } = useTranslation();
   const all = [{ label: t('nav.home'), path: '/' }, ...items];
   return (
     <nav aria-label={t('nav.breadcrumb')}>

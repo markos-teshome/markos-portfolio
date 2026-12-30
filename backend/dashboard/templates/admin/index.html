@@ -1,11 +1,50 @@
 {% extends "admin/index.html" %}
+{% load studio %}
+{% block coltype %}colM{% endblock %}
+{% block content_title %}<h1>Overview</h1><p class="lead">What is on your website, and what still needs you.</p>{% endblock %}
 {% block content %}
-{% if tiles %}
-<ul class="tiles" aria-label="Needs attention">
-  {% for tile in tiles %}
-  <li><a href="{{ tile.url }}"{% if tile.count %} class="waiting"{% endif %}><strong>{{ tile.count }}</strong> {{ tile.label }}</a></li>
-  {% endfor %}
-</ul>
-{% endif %}
-{{ block.super }}
+<div id="content-main">
+<section aria-labelledby="quick-heading">
+  <h2 id="quick-heading" class="visually-hidden">Quick actions</h2>
+  <ul class="quick-actions">
+    {% for action in quick_actions %}<li><a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener"{% endif %}>{% icon action.icon %}{{ action.label }}</a></li>{% endfor %}
+  </ul>
+</section>
+<section aria-labelledby="stats-heading">
+  <h2 id="stats-heading" class="visually-hidden">Numbers</h2>
+  <ul class="stats">
+    {% for stat in stats %}<li><a href="{{ stat.url }}"{% if stat.tone %} class="stat-{{ stat.tone }}"{% endif %}>{% icon stat.icon %}<span><strong>{{ stat.count }}</strong> {{ stat.label }}</span></a></li>{% endfor %}
+  </ul>
+</section>
+<div class="columns">
+  <section class="card" aria-labelledby="projects-heading">
+    <h2 id="projects-heading">Recently updated projects</h2>
+    {% if recent_projects %}
+    <ul class="plain-list">
+      {% for project in recent_projects %}<li><a href="{% url 'admin:content_project_change' project.pk %}">{{ project }}</a><span class="pill pill-{{ project.published|yesno:'published,draft' }}">{{ project.published|yesno:"Published,Draft" }}</span><time class="quiet" datetime="{{ project.updated_at|date:'c' }}">{{ project.updated_at|date:"j M Y, H:i" }}</time></li>{% endfor %}
+    </ul>
+    <p class="more"><a href="{% url 'admin:content_project_changelist' %}">All projects</a></p>
+    {% else %}<p class="quiet">No projects yet.</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="log-heading">
+    <h2 id="log-heading">Recent changes</h2>
+    {% include "dashboard/log.html" with entries=log %}
+    <p class="more"><a href="{% url 'admin:activity' %}">All activity</a></p>
+  </section>
+  {% if progress %}
+  <section class="card" aria-labelledby="amharic-heading">
+    <h2 id="amharic-heading">Amharic translations</h2>
+    <p><strong class="figure">{{ progress.percent }}%</strong> complete: {{ progress.done }} of {{ progress.total }} texts.</p>
+    <progress max="100" value="{{ progress.percent }}" aria-label="Amharic texts complete">{{ progress.percent }}%</progress>
+    <p class="more"><a href="{% url 'admin:translations' %}">Open translations</a></p>
+  </section>
+  {% endif %}
+  <section class="card" aria-labelledby="drafts-heading">
+    <h2 id="drafts-heading">Other drafts</h2>
+    {% if drafts %}<ul class="plain-list">{% for draft in drafts %}<li><a href="{{ draft.url }}">{{ draft.count }} {{ draft.label }}</a></li>{% endfor %}</ul>
+    {% else %}<p class="quiet">Everything except the draft projects above is published.</p>{% endif %}
+  </section>
+</div>
+</div>
 {% endblock %}
+{% block sidebar %}{% endblock %}

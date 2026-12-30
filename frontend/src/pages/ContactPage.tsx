@@ -1,6 +1,7 @@
 import { Copy, MapPin } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { useSearchParams } from 'react-router';
+import { Availability } from '@/components/common/Availability';
 import { ContactForm } from '@/components/common/ContactForm';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SocialLinks } from '@/components/common/SocialLinks';
@@ -23,7 +24,6 @@ function defaultsFrom(params: URLSearchParams, services: Service[]): Partial<Con
 
 export function ContactPage() {
   usePageSeo('contact');
-  const { t } = useTranslation();
   const { contact, services, settings } = usePortfolio();
   const [params] = useSearchParams();
   const copy = useCopy();
@@ -31,12 +31,12 @@ export function ContactPage() {
   return (
     <>
       <PageHeader
-        title={t('pages.contact.pageTitle')}
-        intro={t('pages.contact.pageIntro')}
+        title={t('pages.contact.title')}
+        intro={t('pages.contact.intro')}
         path="/contact"
         label={t('nav.contact')}
       />
-      <Container className="grid grid-cols-1 items-start gap-6 pb-16 md:pb-24 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <Container className="grid grid-cols-1 items-start gap-x-10 gap-y-12 pb-16 md:pb-24 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <section id="contact-form" aria-labelledby="form-title" className="card p-5 sm:p-8 md:p-10">
           <h2 id="form-title" className="mb-6 text-2xl md:text-3xl">
             {t('pages.contact.formTitle')}
@@ -49,7 +49,7 @@ export function ContactPage() {
             retentionDays={settings.messageRetentionDays}
           />
         </section>
-        <section aria-labelledby="direct-title" className="card p-6 sm:p-8">
+        <section aria-labelledby="direct-title" className="lg:pl-6 lg:pt-4">
           <h2 id="direct-title" className="text-2xl">
             {t('pages.contact.directTitle')}
           </h2>
@@ -65,9 +65,7 @@ export function ContactPage() {
             <MapPin aria-hidden className="size-5" /> {contact.location}
           </p>
           {contact.availability && (
-            <p className="mt-2 flex items-center gap-2.5 font-medium text-positive">
-              <span aria-hidden className="mx-1.5 size-2 rounded-full bg-current" /> {contact.availability}
-            </p>
+            <Availability text={contact.availability} className="ml-1.5 mt-2 gap-4" />
           )}
         </section>
       </Container>

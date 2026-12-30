@@ -1,8 +1,8 @@
-import type { Dictionary } from '@/locales/en';
+import type { ui } from '@/text/ui';
 
 interface NavItem {
-  /** Key under `nav` in the dictionary. */
-  key: keyof Dictionary['nav'];
+  /** Key under `nav` in the interface text. */
+  key: keyof typeof ui.nav;
   to: string;
 }
 
@@ -15,6 +15,7 @@ export const mainLinks: NavItem[] = [
   { key: 'contact', to: '/contact' },
 ];
 
+/** Parts of the About and Academic pages, offered in search and in the mobile menu. */
 export const moreLinks: NavItem[] = [
   { key: 'research', to: '/academic#research' },
   { key: 'awards', to: '/academic#awards' },
@@ -30,7 +31,6 @@ export const sectionToPath: Record<string, string> = {
   projects: '/projects',
   expertise: '/projects',
   experience: '/experience',
-  research: '/academic',
-  recognition: '/academic',
+  academic: '/academic',
   contact: '/contact',
 };

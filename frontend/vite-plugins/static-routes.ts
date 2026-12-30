@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import { seo } from '../src/locales/en/seo.ts';
+import { seo } from '../src/text/seo.ts';
 import { allRouteMeta, type RouteMeta } from '../src/utils/seo.ts';
 import { fetchPublishedRoutes, loadPublishedContent } from './portfolio-content.ts';
 
@@ -50,7 +50,7 @@ export function staticRoutes(siteUrl: string, apiBaseUrl: string | null): Plugin
       const marker = /<!--seo:start-->[\s\S]*?<!--seo:end-->/;
       if (!marker.test(template)) throw new Error('index.html is missing the seo:start / seo:end markers');
 
-      const content = apiBaseUrl ? await fetchPublishedRoutes(apiBaseUrl) : (await loadPublishedContent('en')).content;
+      const content = apiBaseUrl ? await fetchPublishedRoutes(apiBaseUrl) : (await loadPublishedContent()).content;
       const routes = allRouteMeta(seo, content.projects, content.profile.fullName);
       for (const meta of routes) {
         const file = join(outDir, meta.path, 'index.html');

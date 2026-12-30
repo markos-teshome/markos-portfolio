@@ -1,8 +1,9 @@
-import type { Translation } from '../../services/prepare.ts';
-import type { PortfolioContent } from '../../types/content.ts';
+import type { Translation } from './translate.ts';
+import type { PortfolioContent } from '../../../frontend/src/types/content.ts';
 
 /**
- * Amharic for the content in src/data, keyed by id or slug. Anything left out
+ * Amharic for the content in frontend/src/data, keyed by id or slug. The website is English only;
+ * this is kept for the import into the database. Anything left out
  * is shown in English. Technology, product and most organization names stay in
  * Latin script. Points to check are listed in references/AMHARIC_REVIEW.md.
  */

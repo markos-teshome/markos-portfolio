@@ -1,4 +1,24 @@
 {% extends "admin/base_site.html" %}
-{% load static %}
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "dashboard/dashboard.css" %}">{% endblock %}
-{% block userlinks %}{% if user.is_verified %}<a href="{% url 'two_factor:profile' %}">Account security</a> / {% endif %}{{ block.super }}{% endblock %}
+{% load static studio %}
+{# After the last of Django's own style sheets, so these rules win. #}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static "dashboard/dashboard.css" %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<link rel="icon" type="image/svg+xml" href="{% static "dashboard/logo.svg" %}">
+<script src="{% static "dashboard/studio.js" %}"></script>{% endblock %}
+{% block header %}
+{% include "dashboard/sidebar.html" %}
+<header id="header" class="topbar">
+  {% if studio_menu %}
+  <button type="button" class="icon-button" data-toggle-sidebar aria-controls="studio-sidebar" aria-expanded="true" aria-label="Menu">{% icon "menu" %}</button>
+  <form class="topbar-search" role="search" action="{% url 'admin:all-content' %}">
+    {% icon "search" %}<input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search all content" aria-label="Search all content">
+  </form>
+  {% else %}<a class="brand brand-small" href="{% url 'admin:index' %}"><img src="{% static "dashboard/logo.svg" %}" alt="" width="32" height="32"> Markos Portfolio Studio</a>{% endif %}
+  {% if has_permission %}
+  <div id="user-tools">
+    <a class="topbar-link" href="{{ site_url }}" target="_blank" rel="noopener">{% icon "external-link" %}<span>View website</span></a>
+    {% include "admin/color_theme_toggle.html" %}
+    <span class="topbar-user" title="Signed in as {{ user.get_username }}">{% icon "user" %}<span>{% firstof user.get_short_name user.get_username %}</span></span>
+  </div>
+  {% endif %}
+</header>
+{% endblock %}

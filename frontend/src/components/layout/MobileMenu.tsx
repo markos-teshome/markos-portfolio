@@ -1,8 +1,8 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Link, NavLink } from 'react-router';
-import { LanguageSwitch } from '@/components/common/LanguageSwitch';
+import { Availability } from '@/components/common/Availability';
 import { Logo } from '@/components/common/Logo';
 import { SocialLinks } from '@/components/common/SocialLinks';
 import { usePortfolio } from '@/context/portfolio-context';
@@ -11,13 +11,12 @@ import { mainLinks, moreLinks } from './navigation';
 
 /** A native modal dialog, which provides focus trapping, Escape and focus return. */
 export function MobileMenu() {
-  const { t } = useTranslation();
-  const { resumes } = usePortfolio();
+  const { resumes, contact } = usePortfolio();
   const dialog = useRef<HTMLDialogElement>(null);
 
   // Close if the window grows to the desktop layout while the menu is open.
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 80rem)');
+    const query = window.matchMedia('(min-width: 64rem)');
     const close = () => dialog.current?.close();
     query.addEventListener('change', close);
     return () => query.removeEventListener('change', close);
@@ -31,7 +30,7 @@ export function MobileMenu() {
   const smallLink = 'flex min-h-11 items-center text-muted hover:text-ink';
 
   return (
-    <div className="xl:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         aria-label={t('nav.openMenu')}
@@ -61,8 +60,8 @@ export function MobileMenu() {
           </div>
           <nav aria-label={t('nav.mobile')} className="mt-3">
             <ul className="divide-y divide-line border-y border-line">
-              {mainLinks.map((link) => (
-                <li key={link.to}>
+              {mainLinks.map((link, i) => (
+                <li key={link.to} className="rise-in" style={{ '--i': i } as React.CSSProperties}>
                   <NavLink
                     to={link.to}
                     end={link.to === '/'}
@@ -93,8 +92,8 @@ export function MobileMenu() {
             </ul>
           </nav>
           <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-            <LanguageSwitch />
-            <SocialLinks />
+            <SocialLinks className="-ml-3" />
+            {contact.availability && <Availability text={contact.availability} />}
           </div>
         </div>
       </dialog>

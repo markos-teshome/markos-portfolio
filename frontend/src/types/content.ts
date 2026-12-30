@@ -22,11 +22,11 @@ export interface Profile {
   /** Short job title, e.g. for the footer and structured data. */
   role: string;
   headline: string;
-  /** Short list of identities for the About page. */
+  /** Shown in turn under the job title in the hero, and as a list on the About page. */
   identities: string[];
   languages: { name: string; level: string }[];
   intro: string;
-  /** Replaces the portrait in public/images. Set in the dashboard. */
+  /** Replaces the hero photo in public/images. Set in the dashboard. */
   portrait?: ContentImage;
   /** Optional second photo for the About page, e.g. from graduation. */
   aboutImage?: ContentImage;

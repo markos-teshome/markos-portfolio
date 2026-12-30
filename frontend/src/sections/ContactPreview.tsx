@@ -1,62 +1,77 @@
 import { Copy, Mail } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { FaGithub, FaLinkedin } from 'react-icons/fa6';
+import { Availability } from '@/components/common/Availability';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import { Reveal } from '@/components/ui/Reveal';
 import { usePortfolio } from '@/context/portfolio-context';
 import { useCopy } from '@/hooks/useCopy';
-import { inquiryTypes } from '@/services/contact-types';
+import { useOffscreenPause } from '@/hooks/useOffscreenPause';
+import { t } from '@/text';
 
-/** The one solid block of color on the homepage. */
+const icons = { github: FaGithub, linkedin: FaLinkedin };
+
+/** The closing invitation: the one deep block of colour on the homepage. */
 export function ContactPreview() {
-  const { t } = useTranslation();
-  const { contact } = usePortfolio();
+  const { contact, socialLinks } = usePortfolio();
   const copy = useCopy();
+  const ref = useOffscreenPause<HTMLDivElement>();
   return (
-    <section id="contact" aria-labelledby="contact-title" className="pb-16 md:pb-24">
+    <section id="contact" aria-labelledby="contact-title" className="pb-20 md:pb-28">
       <Container>
-        <div className="relative overflow-hidden rounded-[28px] bg-linear-to-br from-(--panel-from) to-(--panel-to) p-7 text-white sm:p-10 lg:p-14">
+        <Reveal>
           <div
-            aria-hidden
-            className="absolute inset-y-0 right-0 hidden w-[28rem] mask-l-from-0% mask-l-to-100% lg:block"
+            ref={ref}
+            data-theme="dark"
+            className="relative isolate overflow-hidden rounded-[22px] bg-(--panel) px-6 py-14 text-white sm:px-12 md:py-20 lg:px-20"
           >
-            <div className="tibeb tibeb-panel absolute inset-0 opacity-25" />
-          </div>
-          <div className="relative max-w-2xl">
-            <h2 id="contact-title" className="text-heading">
-              {t('pages.contact.title')}
-            </h2>
-            <p className="mt-4 text-lg text-white/90">{t('pages.contact.intro')}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <ButtonLink to="/contact#contact-form" variant="inverse">
-                <Mail aria-hidden /> {t('pages.contact.writeMessage')}
-              </ButtonLink>
-              <button
-                type="button"
-                onClick={() => copy(contact.email, t('actions.emailCopied'))}
-                className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-white/60 px-4 font-medium transition-colors hover:bg-white/15 focus-visible:outline-white"
-              >
-                <Copy aria-hidden className="size-[1.125rem] shrink-0" />
-                <span className="sr-only">{t('actions.copyEmail')}: </span>
-                <span className="break-all text-left">{contact.email}</span>
-              </button>
+            <div aria-hidden className="absolute inset-0 -z-10">
+              <span className="backdrop-light opacity-100" />
+              <span className="backdrop-light opacity-100" />
+              <span className="backdrop-light opacity-80" />
             </div>
-            <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-1">
-              {inquiryTypes
-                .filter((type) => type !== 'other')
-                .map((type) => (
-                  <li key={type}>
-                    <Link
-                      to={`/contact?type=${type}#contact-form`}
-                      className="inline-flex min-h-9 items-center focus-visible:outline-white"
-                    >
-                      <span className="link">{t(`forms.inquiries.${type}`)}</span>
-                    </Link>
-                  </li>
-                ))}
-            </ul>
+            <div className="max-w-3xl">
+              {contact.availability && <Availability text={contact.availability} className="mb-5" />}
+              <h2 id="contact-title" className="text-title">
+                {t('pages.contact.title')}
+              </h2>
+              <p className="mt-5 max-w-2xl text-lg text-white/85 md:text-xl md:leading-relaxed">{t('pages.contact.intro')}</p>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <ButtonLink to="/contact#contact-form" variant="inverse">
+                  <Mail aria-hidden /> {t('pages.contact.writeMessage')}
+                </ButtonLink>
+                <button
+                  type="button"
+                  onClick={() => copy(contact.email, t('actions.emailCopied'))}
+                  className="group inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-white/40 px-4 font-medium transition-colors duration-200 hover:border-white hover:bg-white/10 focus-visible:outline-white"
+                >
+                  <Copy aria-hidden className="size-[1.125rem] shrink-0 transition-transform duration-200 group-hover:-rotate-6" />
+                  <span className="sr-only">{t('actions.copyEmail')}: </span>
+                  <span className="break-all text-left">{contact.email}</span>
+                </button>
+              </div>
+              <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-1">
+                {socialLinks.map((link) => {
+                  if (link.id === 'email') return null;
+                  const Icon = icons[link.id];
+                  return (
+                    <li key={link.id}>
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noreferrer me"
+                        className="inline-flex min-h-11 items-center gap-2.5 font-medium text-white/85 transition-colors duration-200 hover:text-white focus-visible:outline-white"
+                      >
+                        <Icon aria-hidden className="size-5" /> {link.label}
+                        <span className="sr-only">({t('actions.newTab')})</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

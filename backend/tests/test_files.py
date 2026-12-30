@@ -1,9 +1,10 @@
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import override_settings
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
@@ -132,6 +133,21 @@ class ImageTests(SiteTestCase):
         keep.mkdir(parents=True)
         sync_public_files()
         self.assertTrue(keep.exists())
+
+
+class RestoreTests(SiteTestCase):
+    def test_public_copies_are_made_again_after_a_restore(self):
+        import shutil
+
+        image = m.ProjectImage.objects.create(project=make_project(), image=upload(), alt=ALT, published=True)
+        image.refresh_from_db()
+        shutil.rmtree(settings.MEDIA_ROOT)  # A backup holds the private files only.
+        call_command("sync_media", stdout=StringIO())
+        source = self.get("projects")[0]["images"][0]["src"]
+        self.assertNotIn(image.public_token, source)
+        response = self.client.get(source.removeprefix("http://testserver"))
+        self.assertEqual(response.status_code, 200)
+        response.close()
 
 
 class ResumeTests(SiteTestCase):

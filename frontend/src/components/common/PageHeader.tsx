@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Backdrop } from '@/components/ui/Backdrop';
 import { Container } from '@/components/ui/Container';
 import { Breadcrumbs } from './Breadcrumbs';
 
@@ -12,11 +13,12 @@ interface Props {
 
 export function PageHeader({ title, intro, path, label, children }: Props) {
   return (
-    <div className="hero-light">
-      <Container className="pb-10 pt-6 md:pb-14 md:pt-8">
+    <div className="page-top">
+      <Backdrop />
+      <Container className="pb-12 pt-6 md:pb-16 md:pt-10">
         <Breadcrumbs items={[{ label, path }]} />
         <h1 className="mt-6 max-w-4xl text-title md:mt-9">{title}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted">{intro}</p>
+        <p className="mt-4 max-w-2xl text-lg text-muted md:text-xl md:leading-relaxed">{intro}</p>
         {children}
       </Container>
     </div>

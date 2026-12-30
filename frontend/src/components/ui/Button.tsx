@@ -5,13 +5,13 @@ import { cn } from '@/utils/cn';
 type Variant = 'primary' | 'secondary' | 'inverse';
 
 const base =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border px-5 py-2.5 text-base font-medium leading-tight transition-colors duration-150 [&_svg]:size-[1.125rem] [&_svg]:shrink-0';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border px-5 py-2.5 text-base font-medium leading-tight transition-[color,background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.98] [&_svg]:size-[1.125rem] [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200';
 
 const variants: Record<Variant, string> = {
-  primary: 'border-transparent bg-brand-solid text-white hover:bg-brand-solid-hover',
-  secondary: 'border-line-strong/70 bg-surface text-ink hover:border-ink',
-  // For use on the solid blue contact panel.
-  inverse: 'border-transparent bg-white text-(--on-panel) hover:bg-(--on-panel-hover) focus-visible:outline-white',
+  primary: 'sheen group/button border-transparent bg-brand-solid text-white shadow-card hover:bg-brand-solid-hover',
+  secondary: 'border-line-strong/60 bg-surface/70 text-ink hover:border-brand hover:text-brand-text',
+  // For use on the deep contact panel.
+  inverse: 'sheen border-transparent bg-white text-(--on-panel) hover:bg-(--on-panel-hover) focus-visible:outline-white',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

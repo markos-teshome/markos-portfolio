@@ -167,6 +167,18 @@ class UploadedImage(models.Model):
     def has_public_owner(self) -> bool:
         raise NotImplementedError
 
+    def used_by(self) -> list:
+        """The items that show this picture, drafts included."""
+        return [self.parent] if self.parent else []
+
+    @property
+    def file_size(self) -> int:
+        """Bytes of the private original, or 0 when the file is gone."""
+        try:
+            return self.image.size
+        except OSError:
+            return 0
+
     @property
     def public_name(self) -> str:
         return f"{media.public_widths(self.width)[-1]}.webp"
@@ -195,6 +207,11 @@ class Picture(UploadedImage, Publishable):
             self.portrait_of.all(),
         )
         return any(owner.exists() for owner in owners)
+
+    def used_by(self):
+        uses = (self.logo_of, self.photo_of_award, self.certificate_of_award, self.image_of_certification,
+                self.portrait_of, self.about_image_of)
+        return list(dict.fromkeys(item for use in uses for item in use.all()))
 
 
 # --- Technologies and categories ------------------------------------------

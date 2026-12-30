@@ -24,7 +24,7 @@ export function SocialLinks({ detailed = false, className }: { detailed?: boolea
                 'transition-colors',
                 detailed
                   ? 'group flex min-h-14 items-center gap-4 py-3'
-                  : 'grid size-11 place-items-center rounded-[10px] text-muted hover:bg-bg-alt hover:text-ink',
+                  : 'grid size-11 place-items-center rounded-[10px] text-muted hover:bg-brand-faint hover:text-ink',
               )}
             >
               <Icon aria-hidden className="size-5 shrink-0" />

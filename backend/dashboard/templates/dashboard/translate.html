@@ -1,0 +1,41 @@
+{% extends "admin/base_site.html" %}
+{% load studio %}
+{% block breadcrumbs %}<ol class="breadcrumbs"><li><a href="{% url 'admin:index' %}">Home</a></li><li><a href="{% url 'admin:translations' %}{{ query }}">Amharic translations</a></li><li aria-current="page">{{ item }}</li></ol>{% endblock %}
+{% block content_title %}<h1>{{ item }}</h1><p class="lead">{{ entry.kind|capfirst }}. {{ entry.done }} of {{ entry.total }} texts complete.
+{% if published %}This item is on the website, so what you save here is public at once.{% else %}This item is a draft, so nothing here is public.{% endif %}</p>{% endblock %}
+{% block object-tools %}<ul class="object-tools"><li><a href="{{ entry.edit_url }}">Open the full form</a></li>{% if previewable %}<li><a href="{% url 'admin:preview' entry.model item.pk %}?lang=am">Preview</a></li>{% endif %}</ul>{% endblock %}
+{% block content %}
+<div id="content-main">
+<form method="post" class="translate-form" data-warn-unsaved novalidate>{% csrf_token %}
+{% if errors %}<p class="errornote">Nothing was saved yet. Please correct the marked texts.{% for error in form_errors %} {{ error }}{% endfor %}</p>{% endif %}
+{% if may_change %}<div class="submit-row">
+  <button type="submit" name="_save" class="default">Save and continue</button>
+  <button type="submit" name="_next">Save and review next</button>
+</div>{% endif %}
+<div class="translate-head" aria-hidden="true"><span>English</span><span lang="am">አማርኛ (Amharic)</span></div>
+{% for form in pair_forms %}
+<fieldset class="card translate-record">
+  <legend>{{ form.instance|truncatechars:90 }}</legend>
+  {% for pair in form.pairs %}
+  <div class="translate-pair" data-state="{{ pair.state }}">
+    <div>
+      <label for="{{ pair.english.id_for_label }}">{{ pair.label|capfirst }} <span class="visually-hidden">(English)</span></label>
+      {{ pair.english }}{{ pair.english.errors }}
+    </div>
+    <div>
+      <div class="label-line"><label for="{{ pair.amharic.id_for_label }}"><span class="visually-hidden">{{ pair.label|capfirst }}</span> Amharic</label>
+      {% if pair.state == "missing" %}<span class="pill pill-missing">Missing</span>{% elif pair.state == "outdated" %}<span class="pill pill-outdated">Outdated</span>{% else %}<span class="pill pill-done">Complete</span>{% endif %}</div>
+      {{ pair.amharic }}{{ pair.amharic.errors }}
+      {% if pair.amharic.help_text %}<p class="help">{{ pair.amharic.help_text }}</p>{% endif %}
+      {% if pair.state != "done" and may_change %}<label class="check-line"><input type="checkbox" name="{{ pair.check }}"> {% if pair.state == "missing" %}Keep this one in English{% else %}The Amharic is still right{% endif %}</label>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</fieldset>
+{% endfor %}
+{% if may_change %}<div class="submit-row">
+  <button type="submit" name="_save" class="default">Save and continue</button>
+  <button type="submit" name="_next">Save and review next</button>
+</div>{% endif %}
+</form></div>
+{% endblock %}

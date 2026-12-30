@@ -3,7 +3,7 @@ import { Copy, LoaderCircle, Send } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Button } from '@/components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
 import { useApi } from '@/services/config';
@@ -60,7 +60,6 @@ interface Props {
 }
 
 export function ContactForm({ recipient, defaults, retentionDays }: Props) {
-  const { t } = useTranslation();
   const copy = useCopy();
   const [outcome, setOutcome] = useState<ContactOutcome | null>(null);
   const {

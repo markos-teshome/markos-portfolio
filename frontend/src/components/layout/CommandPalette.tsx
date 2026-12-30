@@ -1,9 +1,8 @@
-import { BookOpen, FileText, FolderOpen, Languages, Search, SunMoon, X, type LucideIcon } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { BookOpen, FileText, FolderOpen, Search, SunMoon, X, type LucideIcon } from 'lucide-react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { t } from '@/text';
 import { useNavigate } from 'react-router';
-import { languages } from '@/config/languages';
-import { useLanguage, usePortfolio } from '@/context/portfolio-context';
+import { usePortfolio } from '@/context/portfolio-context';
 import { useTheme } from '@/context/theme-context';
 import { cn } from '@/utils/cn';
 import { mainLinks, moreLinks } from './navigation';
@@ -11,7 +10,7 @@ import { mainLinks, moreLinks } from './navigation';
 interface Command {
   id: string;
   label: string;
-  /** Extra words to match, such as technologies or the English name. */
+  /** Extra words to match, such as technologies. */
   keywords?: string;
   group: string;
   icon: LucideIcon;
@@ -25,11 +24,9 @@ const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgen
  * dialog, which handles focus trapping, Escape and returning focus on close.
  */
 export function CommandPalette() {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const { projects, resumes } = usePortfolio();
   const { theme, toggleTheme } = useTheme();
-  const { language, setLanguage } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState('');
@@ -43,7 +40,8 @@ export function CommandPalette() {
     dialog.current?.showModal();
   };
 
-  useEffect(() => {
+  // Before the first paint, so that the shortcut works as soon as the page is visible.
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
       event.preventDefault();
@@ -88,20 +86,10 @@ export function CommandPalette() {
         keywords: 'theme dark light',
         group: t('palette.preferences'),
         icon: SunMoon,
-        run: toggleTheme,
+        run: () => toggleTheme(),
       },
-      ...languages
-        .filter((item) => item.code !== language)
-        .map((item) => ({
-          id: `language-${item.code}`,
-          label: t('palette.switchLanguage', { language: item.name }),
-          keywords: `language english amharic ${item.name}`,
-          group: t('palette.preferences'),
-          icon: Languages,
-          run: () => setLanguage(item.code),
-        })),
     ];
-  }, [t, navigate, projects, resumes, theme, toggleTheme, language, setLanguage]);
+  }, [navigate, projects, resumes, theme, toggleTheme]);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = commands.filter((command) => {
@@ -147,7 +135,7 @@ export function CommandPalette() {
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
         title={`${t('palette.open')} (${isMac ? '⌘' : 'Ctrl'} K)`}
-        className="grid size-11 place-items-center rounded-[10px] text-muted transition-colors hover:bg-bg-alt hover:text-ink"
+        className="grid size-11 place-items-center rounded-[10px] text-muted transition-colors hover:bg-brand-faint hover:text-ink"
       >
         <Search aria-hidden className="size-5" />
       </button>

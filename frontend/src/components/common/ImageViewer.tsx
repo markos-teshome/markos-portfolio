@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import type { ContentImage } from '@/types/content';
 import { cn } from '@/utils/cn';
 
@@ -20,7 +20,6 @@ const SWIPE = 50;
  * between images; click or the zoom button shows full size.
  */
 export function ImageViewer({ images, start, onClose }: Props) {
-  const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(start);
   const [zoomed, setZoomed] = useState(false);

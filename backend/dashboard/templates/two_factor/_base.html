@@ -2,17 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>{% block title %}{% endblock %} | Portfolio dashboard</title>
+  <title>{% block title %}{% endblock %} | Markos Portfolio Studio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="{% static "admin/css/base.css" %}">
   <link rel="stylesheet" href="{% static "admin/css/dark_mode.css" %}">
   <link rel="stylesheet" href="{% static "dashboard/dashboard.css" %}">
+  <link rel="icon" type="image/svg+xml" href="{% static "dashboard/logo.svg" %}">
+  <script src="{% static "admin/js/theme.js" %}"></script>
   {% block extra_media %}{% endblock %}
 </head>
 <body class="account">
 <main>
-  <p class="account-name"><a href="{% url 'admin:index' %}">Portfolio dashboard</a></p>
+  <p class="account-name"><a href="{% url 'admin:index' %}"><img src="{% static "dashboard/logo.svg" %}" alt="" width="40" height="40"> Markos Portfolio Studio</a></p>
   {% block content_wrapper %}{% block content %}{% endblock %}{% endblock %}
 </main>
 </body>

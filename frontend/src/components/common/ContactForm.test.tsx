@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@/i18n';
 import * as contact from '@/services/contact';
 import { ContactForm } from './ContactForm';
 

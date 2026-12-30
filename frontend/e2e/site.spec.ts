@@ -17,13 +17,13 @@ const viewports = [
   [320, 568],
   [360, 800],
   [390, 844],
+  [425, 915],
   [768, 1024],
   [1024, 768],
   [1366, 768],
   [1440, 900],
   [1920, 1080],
 ];
-const useAmharic = (page: Page) => page.addInitScript(() => localStorage.setItem('mt-language', 'am'));
 
 /** Collects console errors, page errors and failed requests. */
 function watch(page: Page) {
@@ -135,7 +135,7 @@ test('mobile menu traps focus, closes with Escape and navigates', async ({ page 
   await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
 });
 
-test('keyboard: skip link and More menu', async ({ page }) => {
+test('keyboard: skip link and Resume menu, then a link to a section of another page', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   await expect(page.locator('h1')).toBeVisible();
@@ -146,17 +146,16 @@ test('keyboard: skip link and More menu', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
 
-  const more = page.getByRole('button', { name: 'More' });
-  await more.focus();
+  const resume = page.getByRole('button', { name: 'Resume' });
+  await resume.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
-  await expect(page.locator('#more-menu').getByRole('link').first()).toBeFocused();
+  await expect(page.locator('#resume-menu').getByRole('link').first()).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(more).toBeFocused();
-  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await expect(resume).toBeFocused();
+  await expect(resume).toHaveAttribute('aria-expanded', 'false');
 
-  await more.click();
-  await page.getByRole('link', { name: 'Leadership', exact: true }).click();
+  await page.getByRole('link', { name: 'All leadership roles' }).click();
   await expect(page).toHaveURL('/about#leadership');
   await expect(page.locator('#leadership')).toBeInViewport();
 });
@@ -173,7 +172,7 @@ test('portrait loads undistorted and fully visible on laptop and phone', async (
   for (const viewport of [{ width: 1366, height: 768 }, { width: 360, height: 800 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const portrait = page.getByRole('img', { name: /navy suit/ });
+    const portrait = page.getByRole('img', { name: /typing on a laptop/ });
     await portrait.scrollIntoViewIfNeeded();
     await expect(portrait).toBeInViewport({ ratio: 1 });
     const size = await portrait.evaluate((img: HTMLImageElement) => ({
@@ -185,35 +184,83 @@ test('portrait loads undistorted and fully visible on laptop and phone', async (
   }
 });
 
-for (const path of ['/', '/projects/road-traffic-control-system', '/about', '/contact']) {
-  test(`${path} works in Amharic`, async ({ page }) => {
-    const problems = watch(page);
-    await useAmharic(page);
-    await page.goto(path);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'am');
-    await expect(page.getByRole('navigation', { name: 'የግርጌ ማውጫ' })).toBeVisible();
-    // A missing translation key would show up as raw text such as "nav.home".
-    await expect(page.locator('body')).not.toContainText(/\b(nav|pages|actions|forms|states)\.[a-z]/);
-    await expectNoOverflow(page);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
-    expect(problems).toEqual([]);
-  });
-}
+test('the secondary role changes, can be paused, and is a plain list with reduced motion', async ({ page, browser }) => {
+  await page.goto('/');
+  await expect(page.getByText('Full-Stack Developer, Mobile Application Developer, Aspiring AI Researcher')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause animation' })).toBeHidden();
 
-test('language can be switched, is remembered, and leaves the resume in English', async ({ page }) => {
+  const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 1366, height: 768 } });
+  const moving = await context.newPage();
+  await moving.goto('/');
+  const role = moving.locator('[data-role=current]');
+  await expect(role).toHaveText('Full-Stack Developer');
+  const top = () => moving.getByRole('link', { name: 'Explore My Work' }).evaluate((link) => link.getBoundingClientRect().top);
+  await moving.waitForTimeout(1500); // The entrance is over.
+  const before = await top();
+  await expect(role).toHaveText('Mobile Application Developer');
+  expect(await top()).toBe(before);
+  await moving.getByRole('button', { name: 'Pause animation' }).click();
+  const shown = await role.textContent();
+  await moving.waitForTimeout(5000);
+  await expect(role).toHaveText(shown!);
+  await expect(moving.locator('.neural-signal').first()).toHaveCSS('animation-play-state', 'paused');
+  await expect(moving.getByRole('button', { name: 'Play animation' })).toBeVisible();
+
+  // The photo leans towards the mouse by less than 3 degrees.
+  await moving.getByRole('button', { name: 'Play animation' }).click();
+  const box = (await moving.locator('.portrait-frame').boundingBox())!;
+  await moving.mouse.move(box.x + 5, box.y + 5);
+  await moving.mouse.move(box.x + 8, box.y + 8);
+  const angles = await moving.locator('.portrait-in').evaluate((area) => ['--rx', '--ry'].map((name) => parseFloat(area.style.getPropertyValue(name))));
+  for (const angle of angles) {
+    expect(Math.abs(angle)).toBeGreaterThan(1);
+    expect(Math.abs(angle)).toBeLessThan(3);
+  }
+  await context.close();
+});
+
+test('the site is in English only, also for visitors who had chosen Amharic before', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/projects?category=mobile');
-  await page.getByRole('button', { name: 'አማ, አማርኛ' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'am');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ፕሮጀክቶች');
-  await expect(page).toHaveURL('/projects?category=mobile');
-  await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ፕሮጀክቶች');
-  await page.goto('/resume');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Markos Teshome Shiferaw');
-  await page.getByRole('button', { name: 'EN, English' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.addInitScript(() => localStorage.setItem('mt-language', 'am'));
+  for (const path of ['/', '/about', '/contact']) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    // Letters drawn in the picture of the Amharic language project are its subject, not interface text.
+    const amharic = await page.evaluate(() =>
+      [...document.querySelectorAll('body *:not(script, svg, svg *)')]
+        .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && /[\u1200-\u137F]/.test(node.textContent!)))
+        .map((element) => element.textContent),
+    );
+    expect(amharic).toEqual([]);
+    await expect(page.getByRole('group', { name: 'Language' })).toHaveCount(0);
+  }
+  await page.goto('/projects/amharic-hate-speech-detection');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Amharic Hate Speech Detection');
+});
+
+test('homepage results show their exact values, and content arrives without reduced motion too', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 1366, height: 768 } });
+  const page = await context.newPage();
+  await page.goto('/');
+  const highlights = page.getByRole('region', { name: 'Highlights', exact: true });
+  await highlights.scrollIntoViewIfNeeded();
+  for (const value of ['3.85', '2nd', '12,000+', '500+'])
+    await expect(highlights.locator('span[aria-hidden]').getByText(value, { exact: true })).toBeVisible();
+  const last = page.getByRole('heading', { name: "Let's build something meaningful." });
+  await last.scrollIntoViewIfNeeded();
+  await expect(page.locator('#contact [data-reveal]')).toHaveCSS('opacity', '1');
+  await context.close();
+});
+
+test('choosing a technology shows where it was used', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Mobile development' }).click();
+  await page.getByRole('button', { name: 'Flutter' }).click();
+  const panel = page.getByRole('tabpanel');
+  await expect(panel.getByRole('heading', { name: 'Flutter' })).toBeVisible();
+  await panel.getByRole('link', { name: 'Nilewing' }).click();
+  await expect(page).toHaveURL('/projects/nilewing');
 });
 
 test('command palette opens from the keyboard, searches and navigates', async ({ page }) => {
@@ -284,7 +331,6 @@ test('unpublished and private details are absent from every built file', async (
   page.on('response', async (response) => {
     if (/\.(js|html)$|\/$/.test(response.url())) files.push(await response.text().catch(() => ''));
   });
-  await useAmharic(page);
   for (const path of pages) await page.goto(path, { waitUntil: 'networkidle' });
   const text = files.join('\n');
   expect(text).toContain('road-traffic-control-system');

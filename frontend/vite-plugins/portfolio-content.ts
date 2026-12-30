@@ -3,24 +3,17 @@ import { runnerImport, type Plugin } from 'vite';
 import type { PortfolioContent } from '../src/types/content.ts';
 import type * as Prepare from '../src/services/prepare.ts';
 
-const PREFIX = 'virtual:portfolio-content/';
+const VIRTUAL_ID = 'virtual:portfolio-content';
+const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 const path = (file: string) => fileURLToPath(new URL(`../src/${file}`, import.meta.url));
 
 /** Reads src/data in Node and returns only what may be published. */
-export async function loadPublishedContent(locale: string) {
+export async function loadPublishedContent() {
   const [{ module: data, dependencies }, { module: prepare }] = await Promise.all([
     runnerImport<{ source: PortfolioContent }>(path('data/index.ts')),
     runnerImport<typeof Prepare>(path('services/prepare.ts')),
   ]);
-  let content = data.source;
-  if (locale !== 'en') {
-    const overlay = await runnerImport<{ content: Prepare.Translation<PortfolioContent> }>(
-      path(`locales/${locale}/content.ts`),
-    );
-    content = prepare.translate(content, overlay.module.content);
-    dependencies.push(...overlay.dependencies, path(`locales/${locale}/content.ts`));
-  }
-  return { content: prepare.prepareContent(content), dependencies: [...dependencies, path('data/index.ts')] };
+  return { content: prepare.prepareContent(data.source), dependencies: [...dependencies, path('data/index.ts')] };
 }
 
 /** What the published site needs from the API at build time. Fails the build rather than using local content. */
@@ -35,7 +28,7 @@ export async function fetchPublishedRoutes(apiBaseUrl: string) {
 }
 
 /**
- * Serves `virtual:portfolio-content/<locale>`. Drafts are filtered out here, in
+ * Serves `virtual:portfolio-content`. Drafts are filtered out here, in
  * Node, so they are never part of the browser bundle. With the API as the
  * source the module is empty and no local content is shipped at all.
  */
@@ -43,20 +36,19 @@ export function portfolioContent(source: string): Plugin {
   return {
     name: 'portfolio-content',
     resolveId(id) {
-      return id.startsWith(PREFIX) ? `\0${id}` : undefined;
+      return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
     },
     async load(id) {
-      if (!id.startsWith(`\0${PREFIX}`)) return;
+      if (id !== RESOLVED_ID) return;
       if (source === 'api') return 'export default null;';
-      const { content, dependencies } = await loadPublishedContent(id.slice(PREFIX.length + 1));
+      const { content, dependencies } = await loadPublishedContent();
       for (const file of dependencies) this.addWatchFile(file);
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(content))});`;
     },
     handleHotUpdate({ file, server }) {
-      if (!/\/src\/(data|locales\/\w+\/content|services\/prepare)/.test(file)) return;
-      for (const [id, mod] of server.moduleGraph.idToModuleMap) {
-        if (id.startsWith(`\0${PREFIX}`)) server.moduleGraph.invalidateModule(mod);
-      }
+      if (!/\/src\/(data|services\/prepare)/.test(file)) return;
+      const mod = server.moduleGraph.getModuleById(RESOLVED_ID);
+      if (mod) server.moduleGraph.invalidateModule(mod);
       server.ws.send({ type: 'full-reload' });
       return [];
     },

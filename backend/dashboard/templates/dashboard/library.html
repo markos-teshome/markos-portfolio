@@ -1,0 +1,50 @@
+{% extends "admin/base_site.html" %}
+{% load studio %}
+{% block content_title %}<h1>{{ title }}</h1><p class="lead">Originals stay private. A resized copy becomes public only while the picture and the item that uses it are both published.</p>{% endblock %}
+{% block object-tools %}<ul class="object-tools"><li><a href="{{ list_url }}">Reorder or publish several</a></li></ul>{% endblock %}
+{% block content %}
+<div id="content-main">
+<nav class="chips" aria-label="Kind of picture">{% for name, label, count in tabs %}<a href="?kind={{ name }}"{% if name == kind %} aria-current="true"{% endif %}>{{ label }} <span>{{ count }}</span></a>{% endfor %}</nav>
+{% if may_add %}
+<details class="card upload"{% if not page.paginator.count and not query and not state %} open{% endif %}>
+  <summary>{% icon "image-up" %} Upload pictures</summary>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% if owners is not None %}<p><label for="upload-owner">{{ owner_name|capfirst }}</label>
+      <select id="upload-owner" name="owner" required><option value="">Choose</option>{% for owner in owners %}<option value="{{ owner.pk }}">{{ owner }}</option>{% endfor %}</select></p>{% endif %}
+    {% if kind == "projectimage" %}<p><label for="upload-device">Frame</label><select id="upload-device" name="device">{% for value, label in devices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></p>{% endif %}
+    <p class="upload-files"><label for="upload-files">Pictures</label><input type="file" id="upload-files" name="files" multiple required accept="image/jpeg,image/png,image/webp" aria-describedby="upload-help">
+    <span class="help" id="upload-help">JPEG, PNG or WebP, up to 10 MB each and {{ max_files }} at a time. They start as private drafts.</span></p>
+    <button type="submit" class="btn btn-primary">Upload</button>
+  </form>
+</details>
+{% endif %}
+<form class="filter-bar" role="search">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <label class="visually-hidden" for="library-search">Search pictures</label><input type="search" id="library-search" name="q" value="{{ query }}" placeholder="Name, description or caption">
+  <label class="visually-hidden" for="library-state">State</label><select id="library-state" name="state">{% for value, label in states %}<option value="{{ value }}"{% if value == state %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button type="submit" class="btn">Filter</button>
+</form>
+{% if page.paginator.count %}
+<ul class="library">
+  {% for image in page %}
+  <li class="card">
+    <a class="library-picture" href="{{ image.file_url }}" target="_blank" rel="noopener" aria-label="Open {{ image }} in full size"><img src="{{ image.file_url }}?size=small" alt="{{ image.alt }}" loading="lazy" width="{{ image.width }}" height="{{ image.height }}"></a>
+    <div class="library-text">
+      <h2><a href="{{ image.edit_url }}">{{ image }}</a></h2>
+      <p><span class="pill pill-{{ image.published|yesno:'published,draft' }}">{{ image.published|yesno:"Published,Draft" }}</span> <span class="pill pill-{% if image.public_token %}published{% else %}private{% endif %}">{% if image.public_token %}Public now{% else %}Private{% endif %}</span></p>
+      <dl>
+        <dt>File</dt><dd>{{ image.width }} x {{ image.height }}, {{ image.file_size|filesizeformat }}</dd>
+        <dt>Uploaded</dt><dd>{{ image.created_at|date:"j M Y" }}</dd>
+        <dt>Description</dt><dd>{{ image.alt|default:"None yet. Needed to publish." }}</dd>
+        {% if image.caption %}<dt>Caption</dt><dd>{{ image.caption }}</dd>{% endif %}
+        <dt>Used by</dt><dd>{% for link in image.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% if not forloop.last %}, {% endif %}{% empty %}Nothing yet{% endfor %}</dd>
+      </dl>
+      <a class="btn" href="{{ image.edit_url }}" aria-label="Edit or replace {{ image }}">Edit or replace</a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% include "dashboard/pages.html" with entries=page %}
+{% else %}<p class="card">No pictures here{% if query or state %} for this filter{% endif %}.</p>{% endif %}
+</div>
+{% endblock %}

@@ -88,6 +88,10 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BACKEND_DIR / "staticfiles"
 
 # Uploads. Originals are never under MEDIA_ROOT, which holds only approved copies.
+# The website is in English only. True brings the Amharic fields, statistics and pages of the dashboard back.
+# The texts stay in the database either way.
+STUDIO_AMHARIC = False
+
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
 MAX_IMAGE_SIDE = 12_000

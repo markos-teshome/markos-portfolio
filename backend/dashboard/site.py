@@ -1,36 +1,24 @@
-"""The private dashboard: Django Admin with two-factor sign-in and navigation by topic."""
+"""The private dashboard: Django Admin with two-factor sign-in and its own navigation."""
 from django.conf import settings
 from django.contrib.admin import AdminSite
 from django.shortcuts import redirect
-from django.urls import path, reverse
+from django.urls import path
 from two_factor.admin import AdminSiteOTPRequiredMixin
 from two_factor.utils import default_device
 
-# Menu heading -> models, in this order.
-GROUPS = {
-    "Projects": ["Project", "ProjectCategory", "Technology", "TechnologyGroup"],
-    "Experience": ["Experience", "Leadership"],
-    "Education & Research": ["Education", "ResearchContent"],
-    "Media": ["Picture", "ProjectImage", "LeadershipImage"],
-    "Credentials": ["Award", "Certification", "Resume"],
-    "Profile": ["Profile", "ContactInformation", "SocialLink", "Highlight", "Service", "WebsiteSettings"],
-    "Translations": [],
-    "Inbox": ["ContactMessage"],
-    "Accounts": ["User", "Group"],
-}
 # Two-factor devices are managed on the account pages. Their admin pages would show the secrets.
 HIDDEN_APPS = {"otp_totp", "otp_static"}
 
 
 class PortfolioAdminSite(AdminSiteOTPRequiredMixin, AdminSite):
-    site_header = "Portfolio dashboard"
-    site_title = "Portfolio dashboard"
+    site_header = "Markos Portfolio Studio"
+    site_title = "Markos Portfolio Studio"
     index_title = "Overview"
-    enable_nav_sidebar = True
+    enable_nav_sidebar = False  # The sidebar is ours: dashboard/menu.py.
 
     @property
     def site_url(self):
-        """“View site” opens the React site, which is the first address allowed to use the API."""
+        """“View Portfolio” opens the React site, which is the first address allowed to use the API."""
         return settings.CORS_ALLOWED_ORIGINS[0]
 
     def register(self, model_or_iterable, admin_class=None, **options):
@@ -53,36 +41,26 @@ class PortfolioAdminSite(AdminSiteOTPRequiredMixin, AdminSite):
             return self.admin_view(view)
 
         return [
+            path("activity/", private(views.activity), name="activity"),
+            path("all-content/", private(views.all_content), name="all-content"),
+            path("library/", private(views.library), name="library"),
             path("translations/", private(views.translations), name="translations"),
+            path("translations/<str:model>/<int:pk>/", private(views.translate), name="translate"),
             path("preview/<str:model>/<int:pk>/", private(views.preview), name="preview"),
             path("private-image/<str:model>/<int:pk>/", private(views.private_image), name="private-image"),
             path("private-pdf/<int:pk>/", private(views.private_pdf), name="private-pdf"),
             *super().get_urls(),
         ]
 
-    def get_app_list(self, request, app_label=None):
-        if app_label:
-            return super().get_app_list(request, app_label)
-        found = {
-            model["object_name"]: model for app in self._build_app_dict(request).values() for model in app["models"]
-        }
-        menu = []
-        for index, (heading, names) in enumerate(GROUPS.items()):
-            models = [found.pop(name) for name in names if name in found]
-            if heading == "Translations" and request.user.has_perm("content.view_project"):
-                models = [
-                    {"name": "Amharic to check", "object_name": "Translations", "admin_url": reverse("admin:translations"),
-                     "add_url": None, "view_only": True, "perms": {}}
-                ]
-            if models:
-                menu.append({"name": heading, "app_label": f"group-{index}", "app_url": models[0]["admin_url"],
-                             "has_module_perms": True, "models": models})
-        if found:  # Anything added later still shows up.
-            menu.append({"name": "Other", "app_label": "group-other", "app_url": reverse("admin:index"),
-                         "has_module_perms": True, "models": list(found.values())})
-        return menu
+    def each_context(self, request):
+        from .menu import build_menu
+
+        context = super().each_context(request)
+        if context["has_permission"]:
+            context["studio_menu"] = build_menu(request, self)
+        return context
 
     def index(self, request, extra_context=None):
-        from .overview import tiles
+        from .overview import overview
 
-        return super().index(request, {"tiles": tiles(request), **(extra_context or {})})
+        return super().index(request, {**overview(request), **(extra_context or {})})

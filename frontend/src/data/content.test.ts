@@ -1,8 +1,10 @@
 import { source } from '@/data';
-import { content as amharic } from '@/locales/am/content';
-import { am } from '@/locales/am';
-import { en } from '@/locales/en';
-import { isSafeLink, prepareContent, translate } from '@/services/prepare';
+import { isSafeLink, prepareContent } from '@/services/prepare';
+import { t } from '@/text';
+import { forms } from '@/text/forms';
+import { pages } from '@/text/pages';
+import { seo } from '@/text/seo';
+import { ui } from '@/text/ui';
 import { hasAsset } from '@/utils/assets';
 import { filterOptions, filterProjects, noFilters, relatedProjects, technologyEvidence } from '@/utils/projects';
 import { allRouteMeta } from '@/utils/seo';
@@ -12,12 +14,6 @@ const { projects, experience, awards, research, education, technologies, categor
 const slugs = projects.map((project) => project.slug);
 const search = (filters: Partial<typeof noFilters>) =>
   filterProjects(projects, { ...noFilters, ...filters }, { categories, technologies }).map((project) => project.slug);
-
-/** Every key path in a dictionary, with the {{placeholders}} each string uses. */
-function shape(value: unknown, path = ''): string[] {
-  if (typeof value === 'string') return [`${path} ${[...new Set(value.match(/{{\w+}}/g))].sort().join()}`];
-  return Object.entries(value as object).flatMap(([key, inner]) => shape(inner, `${path}.${key}`));
-}
 
 describe('content integrity', () => {
   it('has unique project slugs', () => {
@@ -47,7 +43,7 @@ describe('content integrity', () => {
   });
 
   it('gives every route a unique title and path', () => {
-    const meta = allRouteMeta(en.seo, projects, content.profile.fullName);
+    const meta = allRouteMeta(seo, projects, content.profile.fullName);
     expect(new Set(meta.map((item) => item.path)).size).toBe(meta.length);
     expect(new Set(meta.map((item) => item.title)).size).toBe(meta.length);
   });
@@ -99,29 +95,14 @@ describe('publishing', () => {
   });
 });
 
-describe('translation', () => {
-  it('has every interface key and placeholder in Amharic', () => {
-    expect(shape(am).sort()).toEqual(shape(en).sort());
+describe('interface text', () => {
+  it('fills in placeholders and leaves none behind', () => {
+    expect(t('pages.projects.count', { shown: 1, total: 10 })).toBe('1 of 10 projects');
+    expect(t('gallery.play', {})).not.toContain('{{');
   });
 
-  it('translates content and falls back to English', () => {
-    const base = { title: 'One', list: ['a', 'b'], items: [{ id: 'x', name: 'X' }, { id: 'y', name: 'Y' }] };
-    expect(translate(base, { title: 'አንድ', items: { y: { name: 'ዋይ' } } })).toEqual({
-      ...base,
-      title: 'አንድ',
-      items: [{ id: 'x', name: 'X' }, { id: 'y', name: 'ዋይ' }],
-    });
-    expect(translate(base, { list: ['only one'] }).list).toEqual(base.list);
-  });
-
-  it('keeps addresses, dates and slugs unchanged in Amharic', () => {
-    const translated = translate(source, amharic);
-    const facts = (value: typeof source) => [
-      value.projects.map((p) => [p.slug, p.start, p.end, p.links?.map((link) => link.url)]),
-      value.experience.map((role) => [role.start, role.end, role.relatedProjects]),
-      value.contact.email,
-    ];
-    expect(facts(translated)).toEqual(facts(source));
+  it('is in English only', () => {
+    expect(JSON.stringify([forms, pages, seo, ui])).not.toMatch(/[\u1200-\u139F]/);
   });
 });
 

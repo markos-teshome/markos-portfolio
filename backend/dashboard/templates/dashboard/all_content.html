@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block content_title %}<h1>{{ title }}</h1><p class="lead">{% if query %}{{ entries.paginator.count }} found.{% else %}Every item on the website, last changed first. Open one to edit its English text.{% endif %}</p>{% endblock %}
+{% block content %}
+<div id="content-main">
+<nav class="chips" aria-label="Category">
+  <a href="{% querystring category=None page=None %}"{% if not chosen %} aria-current="true"{% endif %}>All</a>
+  {% for key, label in categories %}<a href="{% querystring category=key page=None %}"{% if chosen == key %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<section class="card table-card">
+{% if entries.paginator.count %}
+<div class="scroll" tabindex="0" role="region" aria-label="Content"><table>
+  <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">State</th><th scope="col">Last changed</th></tr></thead>
+  <tbody>{% for entry in entries %}<tr>
+    <th scope="row"><a href="{{ entry.url }}">{{ entry.item }}</a></th><td>{{ entry.kind|capfirst }}</td>
+    <td>{% if entry.published %}<span class="pill pill-published">{{ entry.always|yesno:"Always shown,Published" }}</span>{% else %}<span class="pill pill-draft">Draft</span>{% endif %}</td>
+    <td>{{ entry.updated_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "dashboard/pages.html" %}
+{% else %}<p>Nothing matches.</p>{% endif %}
+</section></div>
+{% endblock %}

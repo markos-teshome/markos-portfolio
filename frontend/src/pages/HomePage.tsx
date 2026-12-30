@@ -1,14 +1,13 @@
 import { usePortfolio } from '@/context/portfolio-context';
 import { usePageSeo } from '@/hooks/useSeo';
 import { AboutPreview } from '@/sections/AboutPreview';
+import { AcademicPreview } from '@/sections/AcademicPreview';
 import { ContactPreview } from '@/sections/ContactPreview';
 import { ExperiencePreview } from '@/sections/ExperiencePreview';
 import { Expertise } from '@/sections/Expertise';
 import { FeaturedProjects } from '@/sections/FeaturedProjects';
 import { Hero } from '@/sections/Hero';
 import { Highlights } from '@/sections/Highlights';
-import { Recognition } from '@/sections/Recognition';
-import { Research } from '@/sections/Research';
 import { siteUrl } from '@/services/config';
 
 export function HomePage() {
@@ -21,6 +20,7 @@ export function HomePage() {
     name: profile.fullName,
     alternateName: [profile.preferredName, profile.nativeName],
     jobTitle: profile.role,
+    disambiguatingDescription: profile.headline,
     description: profile.intro,
     email: `mailto:${contact.email}`,
     nationality: 'Ethiopian',
@@ -40,8 +40,7 @@ export function HomePage() {
       <FeaturedProjects />
       <Expertise />
       <ExperiencePreview />
-      <Research compact />
-      <Recognition />
+      <AcademicPreview />
       <ContactPreview />
     </>
   );

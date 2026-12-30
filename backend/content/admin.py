@@ -1,11 +1,14 @@
-"""Forms for all content. English and Amharic sit side by side."""
+"""Forms for all content. The Amharic fields are only shown when settings.STUDIO_AMHARIC is on."""
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
+from django.contrib.admin.utils import flatten
 from django.contrib.admin.widgets import AdminTextareaWidget, AdminTextInputWidget
 from django.db import models as db
 from django.shortcuts import redirect
+from django.template.defaultfilters import filesizeformat
 from django.urls import reverse
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 
 from . import models
 from .models import CASE_STUDY
@@ -30,12 +33,66 @@ def pairs(*names):
     return [pair(name) for name in names]
 
 
+def amharic(*names):
+    """The Translation tab. dashboard/studio.js shows the English text beside each box."""
+    return ("Amharic", {"classes": ["translation"], "fields": ["amharic_summary", *(f"{name}_am" for name in names)]})
+
+
+def is_amharic(name):
+    return name.endswith("_am") or name in ("amharic", "amharic_summary")
+
+
+def without_amharic(fields):
+    result = []
+    for entry in fields:
+        if isinstance(entry, str):
+            result += [] if is_amharic(entry) else [entry]
+        elif kept := [name for name in entry if not is_amharic(name)]:
+            result.append(tuple(kept) if len(kept) > 1 else kept[0])
+    return result
+
+
+class CurrentForm(forms.ModelForm):
+    """“Current” is stored as an empty end date. The checkbox makes that explicit."""
+
+    current = forms.BooleanField(
+        label="I currently work here", required=False, help_text="The website shows “Present” instead of an end date."
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and "current" in self.fields:
+            self.initial.setdefault("current", not self.instance.end)
+        if "end" in self.fields:
+            self.fields["end"].help_text = "The month it ended, such as 2026-09."
+
+    def clean(self):
+        data = super().clean()
+        if data.get("current"):
+            data["end"] = ""
+        elif "end" in data and not data["end"]:
+            self.add_error("end", f"Enter an end date, or tick “{self.fields['current'].label}”.")
+        return data
+
+
+class CurrentRoleForm(CurrentForm):
+    current = forms.BooleanField(
+        label="I currently hold this role", required=False, help_text="The website shows “Present” instead of an end date."
+    )
+
+
 class FormMixin:
     """Shared by pages and inline rows."""
 
     class Media:
-        css = {"all": ["dashboard/dashboard.css"]}
         js = ["dashboard/ordering.js"]
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if settings.STUDIO_AMHARIC:
+            return fieldsets
+        shown = [(name, {**options, "fields": without_amharic(options["fields"])}) for name, options in fieldsets]
+        return [(name, options) for name, options in shown if options["fields"]]
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if isinstance(db_field, db.FileField):
@@ -45,6 +102,10 @@ class FormMixin:
         field = super().formfield_for_dbfield(db_field, request, **kwargs)
         if field is None:
             return None
+        if hasattr(field.widget, "can_delete_related"):
+            # The buttons beside a choice act on the shared item itself, for example on a technology that
+            # other projects use. Adding and editing stay. Deleting is only possible on its own page.
+            field.widget.can_delete_related = field.widget.can_view_related = False
         inline = isinstance(self, admin.TabularInline)
         if isinstance(db_field, db.TextField):
             rows = 2 if inline else 6 if isinstance(db_field, LinesField) else 4
@@ -78,14 +139,74 @@ class AmharicFilter(admin.SimpleListFilter):
         return queryset.filter(pk__in=keep)
 
 
+def pill(tone, text):
+    return format_html('<span class="pill pill-{}">{}</span>', tone, text)
+
+
 class ContentAdmin(FormMixin, admin.ModelAdmin):
     save_on_top = True
+    # (ID, label, names of field sections, prefixes of row sections). Without tabs, the form is one page.
+    tabs: list[tuple[str, str, list[str], list[str]]] = []
+
+    def get_list_display(self, request):
+        columns = super().get_list_display(request)
+        return columns if settings.STUDIO_AMHARIC else without_amharic(columns)
+
+    def get_list_filter(self, request):
+        filters = super().get_list_filter(request)
+        return filters if settings.STUDIO_AMHARIC else [entry for entry in filters if entry is not AmharicFilter]
 
     @admin.display(description="Amharic")
     def amharic(self, item):
         state = item.amharic_state()
-        parts = [f"{len(state[name])} {name}" for name in ("missing", "outdated") if state[name]]
-        return ", ".join(parts) or "Complete"
+        parts = [pill(name, f"{len(state[name])} {name}") for name in ("missing", "outdated") if state[name]]
+        return format_html_join(" ", "{}", ((part,) for part in parts)) if parts else pill("done", "Complete")
+
+    @admin.display(description="state")
+    def amharic_summary(self, item):
+        if not item or not item.pk:
+            return "Save the item first. Then the missing texts are listed here."
+        from dashboard.overview import translation_entries
+
+        entry = next((entry for entry in translation_entries() if entry["item"] == item), None)
+        if not entry:
+            return "There is no text to translate yet."
+        return format_html(
+            '{} of {} texts complete, {} missing, {} outdated. '
+            '<a href="{}">Open the translation page</a> for all of them, including captions, links and rows.',
+            entry["done"], entry["total"], len(entry["missing"]), len(entry["outdated"]), entry["url"],
+        )
+
+    def get_readonly_fields(self, request, obj=None):
+        return [*super().get_readonly_fields(request, obj), "amharic_summary"]
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        form = super().get_form(request, obj, change, **kwargs)
+        state = obj.amharic_state() if obj else {}
+        for name in self.model.translated:
+            if field := form.base_fields.get(f"{name}_am"):
+                field.widget.attrs["data-amharic"] = next(
+                    (key for key in ("missing", "outdated") if name in state.get(key, ())), ""
+                )
+        return form
+
+    def render_change_form(self, request, context, *args, **kwargs):
+        if self.tabs:
+            context["studio_tabs"] = self._build_tabs(context["adminform"], context["inline_admin_formsets"])
+        return super().render_change_form(request, context, *args, **kwargs)
+
+    def _build_tabs(self, adminform, inlines):
+        sections = {section.name: section for section in adminform}
+        rows = {inline.formset.prefix: inline for inline in inlines}
+        result = []
+        for key, label, names, prefixes in self.tabs:
+            shown = [sections[name] for name in names if name in sections]
+            shown_rows = [rows[prefix] for prefix in prefixes if prefix in rows]
+            errors = sum(field in adminform.form.errors for section in shown for field in flatten(section.fields))
+            errors += sum(inline.formset.total_error_count() for inline in shown_rows if inline.formset.is_bound)
+            if shown or shown_rows:
+                result.append({"id": key, "label": label, "fieldsets": shown, "inlines": shown_rows, "errors": errors})
+        return result
 
 
 class SingletonAdmin(ContentAdmin):
@@ -110,11 +231,39 @@ class PublishableAdmin(ContentAdmin):
     list_filter = ["published", AmharicFilter]
     list_editable = ["order"]
     list_per_page = 200
-    readonly_fields = ["created_at", "updated_at"]
+    readonly_fields = ["checklist", "created_at", "updated_at"]
     actions = ["publish", "unpublish"]
     stable_field = "key"
     # The field the ID or address is suggested from.
     stable_source: str | None = None
+
+    @admin.display(description="before publishing")
+    def checklist(self, item):
+        """What the website still needs, worked out from what is saved."""
+        if not item or not item.pk:
+            return "Save a draft first. What is still needed is then listed here."
+        problems, hints = ([] if item.published else blockers(item)), notices(item)
+        lines = [("todo", text) for text in problems] + [("hint", text) for text in hints]
+        if not problems:
+            lines.insert(0, ("ok", "It is on the website." if item.published else "Ready to publish."))
+        return format_html('<ul class="checklist">{}</ul>', format_html_join("", '<li class="{}">{}</li>', lines))
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        """“Publish” and “Unpublish” save the form with the published box on or off."""
+        if request.method == "POST" and ("_publish" in request.POST or "_unpublish" in request.POST):
+            data = request.POST.copy()
+            data.pop("published", None)
+            if "_publish" in data:
+                data["published"] = "on"
+            data["_continue"] = "1"
+            request.POST = data
+        item = self.get_queryset(request).filter(pk=object_id).first() if str(object_id or "").isdigit() else None
+        extra = {"studio_publishing": True, "studio_item": item, **(extra_context or {})}
+        return super().changeform_view(request, object_id, form_url, extra)
+
+    @admin.display(description="state", ordering="published")
+    def state(self, item):
+        return pill("published", "Published") if item.published else pill("draft", "Draft")
 
     def _is_fixed(self, item):
         return bool(item and item.published)
@@ -131,6 +280,7 @@ class PublishableAdmin(ContentAdmin):
     def save_model(self, request, obj, form, change):
         before = self.model.objects.filter(pk=obj.pk).values_list("published", flat=True).first() if change else False
         form.starts_publishing = obj.published and not before
+        form.stops_publishing = before and not obj.published
         super().save_model(request, obj, form, change)
 
     def save_related(self, request, form, formsets, change):
@@ -141,6 +291,10 @@ class PublishableAdmin(ContentAdmin):
             self.model.objects.filter(pk=item.pk).update(published=False)
             item.published = form.instance.published = False
             self.message_user(request, f"Saved as a draft. To publish it: {' '.join(problems)}", messages.ERROR)
+        elif form.starts_publishing:
+            self.message_user(request, f"“{item}” is published.", messages.SUCCESS)
+        elif form.stops_publishing:
+            self.message_user(request, f"“{item}” is a draft again and no longer on the website.", messages.SUCCESS)
         for notice in notices(item):
             self.message_user(request, notice, messages.WARNING)
 
@@ -173,6 +327,7 @@ class PublishableAdmin(ContentAdmin):
 
 STATE = ("published", "order")
 DATES = ("Record", {"classes": ["collapse"], "fields": [("created_at", "updated_at")]})
+PUBLISHING = ("Publishing", {"fields": ["published", "checklist"]})
 
 
 def small_image(image):
@@ -187,9 +342,52 @@ class ThumbnailMixin:
     def thumbnail(self, image):
         return small_image(image)
 
-    @admin.display(description="public now", boolean=True)
+    @admin.display(description="visibility")
     def is_public(self, image):
-        return bool(image.public_token)
+        return pill("published", "Public now") if image.public_token else pill("draft", "Private")
+
+    @admin.display(description="file")
+    def file_details(self, image):
+        if not image or not image.pk:
+            return "-"
+        return f"{image.width} x {image.height} pixels, {filesizeformat(image.file_size)}"
+
+    @admin.display(description="used by")
+    def used_in(self, image):
+        links = [
+            (reverse(f"admin:content_{user._meta.model_name}_change", args=[user.pk]), user)
+            for user in (image.used_by() if image and image.pk else [])
+        ]
+        return format_html_join(", ", '<a href="{}">{}</a>', links) or "Nothing yet"
+
+    def get_deleted_objects(self, objs, request):
+        """A picture that something still shows cannot be deleted from its own page or from the list."""
+        deleted, count, permissions, protected = super().get_deleted_objects(objs, request)
+        for image in objs:
+            if isinstance(image, models.Picture) and (users := image.used_by()):
+                protected.append(f"“{image}” is used by: {', '.join(map(str, users))}. Remove it there first.")
+            elif image.public_token:
+                protected.append(f"“{image}” is public on the website. Unpublish it first.")
+        return deleted, count, permissions, protected
+
+
+class PicturePreviewMixin:
+    """Shows the chosen pictures on the page of the item that uses them."""
+
+    picture_fields: list[str] = []
+
+    @admin.display(description="saved picture")
+    def pictures(self, item):
+        chosen = [image for name in self.picture_fields if item and (image := getattr(item, name, None))]
+        if not chosen:
+            return "None. Use + beside the box to upload one. It stays private until you publish the picture."
+        return format_html_join(" ", '<span class="picked">{} {} {}</span>', (
+            (small_image(image), image.title, pill("published", "Published") if image.published else pill("draft", "Private draft"))
+            for image in chosen
+        ))
+
+    def get_readonly_fields(self, request, obj=None):
+        return [*super().get_readonly_fields(request, obj), "pictures"]
 
 
 class Rows(FormMixin, admin.TabularInline):
@@ -215,17 +413,20 @@ class ProjectTechnologyRows(Rows):
     fields = ["technology", "order"]
 
 
-class LinkRows(Rows):
+class LinkRows(FormMixin, admin.StackedInline):
     model = models.ProjectLink
-    fields = ["type", "url", "label", "label_am", "visible", "order"]
-    verbose_name_plural = "links and repositories (hidden until you tick “public”)"
+    extra = 0
+    classes = ["link-rows"]
+    fields = [("type", "url"), pair("label"), ("visible", "order")]
+    verbose_name_plural = "links and repositories"
 
 
 class ImageRows(StackedRows):
     model = models.ProjectImage
     verbose_name_plural = "screenshots"
-    readonly_fields = ["thumbnail", "is_public"]
-    fields = [("thumbnail", "is_public"), "image", pair("alt"), pair("caption"), ("device", "published", "order")]
+    classes = ["image-rows"]
+    readonly_fields = ["thumbnail", "is_public", "file_details"]
+    fields = [("thumbnail", "is_public", "file_details"), "image", pair("alt"), pair("caption"), ("device", "published", "order")]
 
 
 class VideoRow(StackedRows):
@@ -246,32 +447,57 @@ class ChallengeRows(Rows):
 @admin.register(models.Project)
 class ProjectAdmin(PublishableAdmin):
     stable_field, stable_source = "slug", "title"
-    list_display = ["title", "published", "featured", "status", "amharic", "order", "updated_at"]
+    list_display = ["title", "cover", "state", "homepage", "status", "amharic", "order"]
     list_filter = ["published", "featured", "status", "categories", AmharicFilter]
     search_fields = ["title", "slug", "summary", "features"]
     inlines = [
         CategoryRows, ProjectTechnologyRows, LinkRows, ImageRows, VideoRow, ArchitectureRows, ChallengeRows,
     ]
     fieldsets = [
-        (None, {"fields": [("published", "featured", "order"), pair("title"), "slug", pair("short_title"),
-                           pair("summary"), ("status", "art"), ("start", "end")]}),
-        ("Card and introduction", {"fields": pairs("context", "achievement", "team", "features")}),
-        ("Case study (open to edit)", {"classes": ["collapse"], "fields": pairs(*CASE_STUDY), "description": "Sections you leave empty are not shown."}),
+        ("Basic information", {"fields": ["title", "slug", "short_title", "summary", ("status", "start", "end"),
+                                          ("featured", "order")]}),
+        ("Introduction", {"fields": ["context", "team", "achievement", "features"]}),
+        ("Case study", {"fields": [*CASE_STUDY], "description": "Sections you leave empty are not shown."}),
+        ("Illustration", {"fields": ["art"], "description":
+                          "The card shows the first published screenshot. This drawing is used while there is none."}),
+        amharic("title", "short_title", "summary", "context", "team", "achievement", "features", *CASE_STUDY),
+        PUBLISHING,
         DATES,
     ]
+    tabs = [
+        ("basic", "Basic information", ["Basic information"], ["category_uses"]),
+        ("details", "Project details", ["Introduction", "Case study"], ["challenges"]),
+        ("technologies", "Technologies", [], ["technology_uses", "architecture"]),
+        ("media", "Images and videos", ["Illustration"], ["images", "video"]),
+        ("links", "Project links", [], ["links"]),
+        ("translation", "Translation", ["Amharic"], []),
+        ("publishing", "Publishing", ["Publishing", "Record"], []),
+    ]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("images")
+
+    @admin.display(description="homepage", boolean=True, ordering="featured")
+    def homepage(self, project):
+        return project.featured
+
+    @admin.display(description="cover")
+    def cover(self, project):
+        images = sorted((image for image in project.images.all() if image.published), key=lambda i: (i.order, i.pk))
+        return small_image(images[0]) if images else "Illustration"
 
 
 @admin.register(models.ProjectCategory, models.TechnologyGroup)
 class NamedAdmin(PublishableAdmin):
     stable_source = "name"
-    list_display = ["name", "published", "amharic", "order"]
+    list_display = ["name", "state", "amharic", "order"]
     search_fields = ["name", "key"]
     fieldsets = [(None, {"fields": [STATE, pair("name"), "key"]}), DATES]
 
 
 @admin.register(models.Technology)
 class TechnologyAdmin(PublishableAdmin):
-    list_display = ["name", "group", "published", "show_in_skills", "exploring", "order"]
+    list_display = ["name", "group", "state", "show_in_skills", "exploring", "order"]
     list_filter = ["published", "group", "show_in_skills", "exploring"]
     list_select_related = ["group"]
     search_fields = ["name"]
@@ -285,6 +511,7 @@ class TechnologyAdmin(PublishableAdmin):
 class AchievementRows(Rows):
     model = models.ExperienceAchievement
     fields = ["text", "text_am", "highlight", "order"]
+    verbose_name_plural = "responsibilities and achievements (one on each row)"
 
 
 class ExperienceTechnologyRows(Rows):
@@ -300,44 +527,69 @@ class ExperienceProjectRows(Rows):
 
 
 @admin.register(models.Experience)
-class ExperienceAdmin(PublishableAdmin):
+class ExperienceAdmin(PicturePreviewMixin, PublishableAdmin):
     stable_source = "organisation"
+    form = CurrentForm
     ordering = ["-start", "order"]
-    list_display = ["role", "organisation", "start", "end", "published", "amharic", "order"]
+    list_display = ["role", "organisation", "start", "until", "state", "amharic", "order"]
     list_filter = ["published", "non_technical", "employment_type", AmharicFilter]
     search_fields = ["role", "organisation", "summary"]
     autocomplete_fields = ["logo"]
+    picture_fields = ["logo"]
     inlines = [AchievementRows, ExperienceTechnologyRows, ExperienceProjectRows]
     fieldsets = [
-        (None, {"fields": [STATE, pair("role"), pair("organisation"), "key", ("start", "end"),
-                           ("employment_type", "work_mode"), pair("location"), pair("summary"), "non_technical"],
-                "description": "The website sorts jobs by start date, newest first. "
-                               "The order number only matters for jobs that start in the same month."}),
-        ("Logo and website", {"fields": ["logo", "website"]}),
+        ("Position", {"fields": ["role", "organisation", "key", ("employment_type", "work_mode"), "location",
+                                 ("start", "end", "current"), ("non_technical", "order")],
+                      "description": "The website sorts jobs by start date, newest first. "
+                                     "The order number only matters for jobs that start in the same month."}),
+        ("Description", {"fields": ["summary"]}),
+        ("Logo and website", {"fields": ["logo", "pictures", "website"]}),
         ("Certificate (private unless you tick the box)", {"fields": ["certificate_url", "certificate_visible"]}),
+        amharic("role", "organisation", "location", "summary"),
+        PUBLISHING,
         DATES,
     ]
+    tabs = [
+        ("position", "Position", ["Position"], []),
+        ("work", "Work and achievements", ["Description"], ["achievements"]),
+        ("stack", "Technologies and projects", [], ["technology_uses", "project_uses"]),
+        ("proof", "Logo, website and certificate",
+         ["Logo and website", "Certificate (private unless you tick the box)"], []),
+        ("translation", "Translation", ["Amharic"], []),
+        ("publishing", "Publishing", ["Publishing", "Record"], []),
+    ]
+
+    @admin.display(description="end", ordering="end")
+    def until(self, job):
+        return job.end or pill("done", "Current")
 
 
 class LeadershipImageRows(StackedRows):
     model = models.LeadershipImage
-    readonly_fields = ["thumbnail", "is_public"]
-    fields = [("thumbnail", "is_public"), "image", pair("alt"), pair("caption"), ("published", "order")]
+    classes = ["image-rows"]
+    readonly_fields = ["thumbnail", "is_public", "file_details"]
+    fields = [("thumbnail", "is_public", "file_details"), "image", pair("alt"), pair("caption"), ("published", "order")]
 
 
 @admin.register(models.Leadership)
 class LeadershipAdmin(PublishableAdmin):
     stable_source = "organisation"
-    list_display = ["title", "organisation", "start", "end", "published", "featured", "amharic", "order"]
+    form = CurrentRoleForm
+    list_display = ["title", "organisation", "start", "until", "state", "featured", "amharic", "order"]
     list_filter = ["published", "featured", "theme", AmharicFilter]
     search_fields = ["title", "organisation", "description"]
     inlines = [LeadershipImageRows]
     fieldsets = [
-        (None, {"fields": [("published", "featured", "order"), pair("title"), pair("organisation"), "key",
-                           ("start", "end"), "theme", pair("description"), pair("activities")]}),
+        ("Role", {"fields": [pair("title"), pair("organisation"), "key", ("start", "end", "current"), "theme"]}),
+        ("Description", {"fields": pairs("description", "activities")}),
         ("Verified figure", {"fields": pairs("impact_value", "impact_label")}),
+        ("Publishing", {"fields": [("published", "featured", "order"), "checklist"]}),
         DATES,
     ]
+
+    @admin.display(description="end", ordering="end")
+    def until(self, role):
+        return role.end or pill("done", "Current")
 
 
 # --- Media ----------------------------------------------------------------
@@ -345,11 +597,12 @@ class LeadershipAdmin(PublishableAdmin):
 
 @admin.register(models.Picture)
 class PictureAdmin(ThumbnailMixin, PublishableAdmin):
-    list_display = ["title", "thumbnail", "published", "is_public", "amharic", "order"]
-    search_fields = ["title", "alt"]
-    readonly_fields = ["thumbnail", "is_public", "created_at", "updated_at"]
+    list_display = ["title", "thumbnail", "state", "is_public", "used_in", "amharic", "order"]
+    search_fields = ["title", "alt", "caption"]
+    readonly_fields = ["thumbnail", "is_public", "file_details", "used_in", "created_at", "updated_at"]
     fieldsets = [
-        (None, {"fields": [STATE, "title", ("thumbnail", "is_public"), "image", pair("alt"), pair("caption")],
+        ("Picture", {"fields": ["title", ("thumbnail", "is_public", "file_details"), "used_in", "image", pair("alt"),
+                                pair("caption"), STATE],
                 "description": "For logos, awards, certificates and profile photos. A picture becomes public when it is "
                                "published and a published item uses it. Add project screenshots on the project itself."}),
         DATES,
@@ -360,16 +613,19 @@ class PictureAdmin(ThumbnailMixin, PublishableAdmin):
 class OwnedImageAdmin(ThumbnailMixin, PublishableAdmin):
     """An overview. New pictures are added on the project or leadership page."""
 
-    list_display = ["__str__", "thumbnail", "owner", "published", "is_public", "amharic", "order"]
-    search_fields = ["alt"]
-    readonly_fields = ["thumbnail", "is_public", "owner", "created_at", "updated_at"]
+    list_display = ["__str__", "thumbnail", "owner", "state", "is_public", "amharic", "order"]
+    readonly_fields = ["thumbnail", "is_public", "file_details", "owner", "created_at", "updated_at"]
+
+    def get_search_fields(self, request):
+        return ["alt", "caption", f"{self.model.parent_field}__title"]
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related(*self.model.media_owners)
 
     def get_fieldsets(self, request, obj=None):
         device = ["device"] if self.model is models.ProjectImage else []
-        return [(None, {"fields": [STATE, "owner", ("thumbnail", "is_public"), "image", pair("alt"), pair("caption"), *device]}), DATES]
+        fields = ["owner", ("thumbnail", "is_public", "file_details"), "image", pair("alt"), pair("caption"), *device, STATE]
+        return [("Picture", {"fields": fields}), DATES]
 
     @admin.display(description="belongs to")
     def owner(self, image):
@@ -383,37 +639,45 @@ class OwnedImageAdmin(ThumbnailMixin, PublishableAdmin):
 
 
 @admin.register(models.Award)
-class AwardAdmin(PublishableAdmin):
+class AwardAdmin(PicturePreviewMixin, PublishableAdmin):
     stable_source = "title"
-    list_display = ["title", "organisation", "date", "published", "amharic", "order"]
+    picture_fields = ["image", "certificate"]
+    list_filter = ["published", AmharicFilter]
+    list_display = ["title", "organisation", "date", "state", "amharic", "order"]
     search_fields = ["title", "organisation"]
     autocomplete_fields = ["related_project", "image", "certificate"]
     fieldsets = [
-        (None, {"fields": [STATE, pair("title"), pair("organisation"), "key", "date", pair("description"),
-                           "related_project", "image", "certificate"]}),
+        ("Award or recognition", {"fields": [pair("title"), pair("organisation"), "key", "date", pair("description"),
+                                             "related_project"],
+                                  "description": "For competitions, academic recognition and leadership recognition."}),
+        ("Photo and certificate", {"fields": ["image", "certificate", "pictures"]}),
         ("Verification (private unless you tick the box)", {"fields": ["verify_url", "verification_visible"]}),
+        ("Publishing", {"fields": [STATE, "checklist"]}),
         DATES,
     ]
 
 
 @admin.register(models.Certification)
-class CertificationAdmin(PublishableAdmin):
+class CertificationAdmin(PicturePreviewMixin, PublishableAdmin):
     stable_source = "name"
-    list_display = ["name", "issuer", "category", "issued", "published", "amharic", "order"]
+    list_display = ["name", "issuer", "category", "issued", "state", "amharic", "order"]
+    picture_fields = ["image"]
     list_filter = ["published", "category", AmharicFilter]
     search_fields = ["name", "issuer"]
     autocomplete_fields = ["image"]
     fieldsets = [
-        (None, {"fields": [STATE, pair("name"), pair("issuer"), "key", "category", ("issued", "expires"), "image"]}),
+        ("Certificate", {"fields": [pair("name"), pair("issuer"), "key", "category", ("issued", "expires")]}),
+        ("Picture of the certificate", {"fields": ["image", "pictures"]}),
         ("Verification (private unless you tick the box)",
          {"fields": ["credential_id", "verify_url", "verification_visible"]}),
+        ("Publishing", {"fields": [STATE, "checklist"]}),
         DATES,
     ]
 
 
 @admin.register(models.Resume)
 class ResumeAdmin(PublishableAdmin):
-    list_display = ["title", "key", "published", "pdf_state", "amharic", "order"]
+    list_display = ["title", "key", "state", "pdf_state", "amharic", "order"]
     readonly_fields = ["pdf_state", "created_at", "updated_at"]
     fieldsets = [
         (None, {"fields": [STATE, "key", pair("title"), pair("description")]}),
@@ -442,7 +706,7 @@ class ResumeAdmin(PublishableAdmin):
 @admin.register(models.Service)
 class ServiceAdmin(PublishableAdmin):
     stable_source = "title"
-    list_display = ["title", "icon", "published", "amharic", "order"]
+    list_display = ["title", "icon", "state", "amharic", "order"]
     search_fields = ["title"]
     fieldsets = [(None, {"fields": [STATE, pair("title"), "key", "icon", *pairs("description", "deliverables")]}), DATES]
 
@@ -450,13 +714,13 @@ class ServiceAdmin(PublishableAdmin):
 @admin.register(models.Highlight)
 class HighlightAdmin(PublishableAdmin):
     stable_source = "label"
-    list_display = ["label", "value", "suffix", "published", "amharic", "order"]
+    list_display = ["label", "value", "suffix", "state", "amharic", "order"]
     fieldsets = [(None, {"fields": [STATE, *pairs("value", "suffix", "label", "detail"), "key", "icon"]}), DATES]
 
 
 @admin.register(models.SocialLink)
 class SocialLinkAdmin(PublishableAdmin):
-    list_display = ["label", "handle", "url", "published", "order"]
+    list_display = ["label", "handle", "url", "state", "order"]
     fieldsets = [(None, {"fields": [STATE, "key", pair("label"), "handle", "url"]}), DATES]
 
 
@@ -466,7 +730,8 @@ class LanguageRows(Rows):
 
 
 @admin.register(models.Profile)
-class ProfileAdmin(SingletonAdmin):
+class ProfileAdmin(PicturePreviewMixin, SingletonAdmin):
+    picture_fields = ["portrait", "about_image"]
     autocomplete_fields = ["portrait", "about_image"]
     inlines = [LanguageRows]
     fieldsets = [
@@ -474,7 +739,7 @@ class ProfileAdmin(SingletonAdmin):
         ("Homepage", {"fields": pairs("intro", "about_lead", "about_short")}),
         ("About page", {"fields": pairs("about_long", "ambition")}),
         ("Resumes", {"fields": pairs("resume_summary", "academic_summary")}),
-        ("Photos", {"fields": ["portrait", "about_image"]}),
+        ("Photos", {"fields": ["portrait", "about_image", "pictures"]}),
     ]
 
 

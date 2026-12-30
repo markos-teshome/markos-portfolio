@@ -1,11 +1,10 @@
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { usePortfolio } from '@/context/portfolio-context';
 import { useFormat } from '@/hooks/useFormat';
 import { cn } from '@/utils/cn';
 
 /** The degree and its three results. Heading level follows the surrounding page. */
 export function AcademicSummary({ headingLevel: Heading = 'h3' }: { headingLevel?: 'h2' | 'h3' }) {
-  const { t } = useTranslation();
   const { period } = useFormat();
   const { education } = usePortfolio();
   const results = [
@@ -14,7 +13,7 @@ export function AcademicSummary({ headingLevel: Heading = 'h3' }: { headingLevel
     { value: t('pages.academic.rankValue'), label: t('pages.academic.rank'), award: true },
   ];
   return (
-    <div className="card grid gap-8 p-6 md:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-14">
+    <div className="grid gap-8 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-14">
       <div>
         <Heading className="text-lead">{education.degree}</Heading>
         <p className="mt-3 text-lg font-medium">{education.university}</p>

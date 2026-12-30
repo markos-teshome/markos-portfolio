@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { seo } from '@/text/seo';
 import { usePortfolio } from '@/context/portfolio-context';
 import { siteUrl } from '@/services/config';
-import type { Dictionary } from '@/locales/en';
 import { pageMeta, type PageKey, type RouteMeta } from '@/utils/seo';
 
 function upsert(selector: string, create: () => HTMLElement, attribute: string, value: string) {
@@ -43,9 +42,8 @@ export function useSeo(meta: Omit<RouteMeta, 'path'> & { path?: string }, noinde
   }, [title, description, path, noindex]);
 }
 
-/** Title and description of a fixed page, in the visitor's language. */
+/** Title and description of a fixed page. */
 export function usePageSeo(key: PageKey) {
-  const { t } = useTranslation();
   const { profile } = usePortfolio();
-  useSeo(pageMeta(t('seo', { returnObjects: true }) as Dictionary['seo'], key, profile.fullName));
+  useSeo(pageMeta(seo, key, profile.fullName));
 }

@@ -1,11 +1,11 @@
 import { ResumeEntry, ResumeSection, ResumeSheet } from '@/components/common/Resume';
-import { useEnglishPortfolio } from '@/context/portfolio-context';
+import { usePortfolio } from '@/context/portfolio-context';
 import { usePageSeo } from '@/hooks/useSeo';
 import { formatMonth, formatPeriod } from '@/utils/format';
 
 export function ResumePage() {
   usePageSeo('resume');
-  const { profile, technologyGroups, technologies, experience, projects, education, awards } = useEnglishPortfolio();
+  const { profile, technologyGroups, technologies, experience, projects, education, awards } = usePortfolio();
   return (
     <ResumeSheet
       title="Software Engineer"

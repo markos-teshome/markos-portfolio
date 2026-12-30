@@ -1,0 +1,13 @@
+{% load studio %}{% if entries %}
+<ul class="plain-list log">
+  {% for entry in entries %}
+  <li>
+    <span class="log-mark log-{% if entry.is_addition %}add{% elif entry.is_deletion %}delete{% else %}change{% endif %}">{% if entry.is_addition %}{% icon "plus" %}{% elif entry.is_deletion %}{% icon "trash-2" %}{% else %}{% icon "pencil" %}{% endif %}</span>
+    <span><span class="visually-hidden">{% if entry.is_addition %}Added:{% elif entry.is_deletion %}Deleted:{% else %}Changed:{% endif %}</span>
+      {% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+      <small class="quiet">{{ entry.content_type.name|default:"unknown"|capfirst }}{% if detailed %}. {{ entry.get_change_message }} By {{ entry.user }}{% endif %}</small></span>
+    <time class="quiet" datetime="{{ entry.action_time|date:'c' }}">{{ entry.action_time|date:"j M, H:i" }}</time>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="quiet">Nothing has been changed here yet.</p>{% endif %}

@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { site } from '@/config/site';
 import { Button } from './Button';
 import { Container } from './Container';
 
 /** Shaped like a page, so the layout does not jump when content arrives. */
 export function LoadingState() {
-  const { t } = useTranslation();
   return (
     <Container className="min-h-dvh py-24">
       <p role="status" className="text-muted">
@@ -52,7 +51,6 @@ export function ErrorState({ title, children, action }: MessageProps) {
 
 /** Shown in place of the site when its content cannot be loaded. */
 export function FailedState({ onRetry }: { onRetry: () => void }) {
-  const { t } = useTranslation();
   return (
     <main role="alert">
       <ErrorState title={t('states.failedTitle')} action={<Button onClick={onRetry}>{t('states.retry')}</Button>}>

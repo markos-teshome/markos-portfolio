@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { BulletList } from '@/components/ui/BulletList';
 import { usePortfolio } from '@/context/portfolio-context';
 import { useFormat } from '@/hooks/useFormat';
@@ -7,7 +7,6 @@ import { ImageGallery } from './ImageGallery';
 
 /** Every leadership role in detail. A role with a verified figure is given the wide place. */
 export function LeadershipCards() {
-  const { t } = useTranslation();
   const { period } = useFormat();
   const { leadership } = usePortfolio();
   return (

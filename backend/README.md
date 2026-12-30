@@ -54,7 +54,7 @@ Lost phone: use a backup token. Without one, on the computer that runs the site:
 | `config/` | Settings for local, production and tests, and addresses |
 | `content/` | Models, publishing rules, private files and public copies, API, importer, forms |
 | `inbox/` | Contact form and messages |
-| `dashboard/` | Dashboard site, preview, Amharic report, templates, styles |
+| `dashboard/` | Markos Portfolio Studio: menu, overview, media library, translation pages (hidden), preview, templates, styles |
 | `scripts/` | Export of the React content, comparison of the API with it |
 | `tests/` | Backend tests, and the disposable server for the browser tests |
 | `var/` | Local database, uploads, backups. Private and ignored |
@@ -79,6 +79,19 @@ Lost phone: use a backup token. Without one, on the computer that runs the site:
 
 `purge_messages` does not run by itself. To schedule it, create a daily task in Windows Task Scheduler or in the
 hosting provider's scheduler that runs `manage.py purge_messages --delete`.
+
+## Dashboard
+
+A custom theme on Django Admin, with no extra package.
+
+- `dashboard/menu.py` holds the sidebar. A model that is not listed there still appears under "Other".
+- A `ModelAdmin` in `content/admin.py` gets tabs from its `tabs` list: ID, label, field section names, row prefixes. Every
+  section must be on a tab, which `tests/test_studio.py` checks for projects.
+- `static/dashboard/studio.js` adds tabs, picture previews and hints. Forms also work without it.
+- Colours are the `--s-*` variables in `static/dashboard/dashboard.css`, each with a light and a dark value.
+- The content security policy forbids inline scripts and `eval`. That is why Django Unfold was not used: it lists support for
+  Django 6.1, but its interface needs `unsafe-eval`.
+- Fonts: Inter and Noto Sans Ethiopic (SIL Open Font License). Icons: Lucide (ISC).
 
 ## Tests
 
@@ -106,3 +119,12 @@ Not deployed yet. Start with `DJANGO_SETTINGS_MODULE=config.settings.production`
    adding a project so that search engines and link previews get its title. Visitors see it without a rebuild.
 5. Schedule `purge_messages --delete` and database backups. Raise `HSTS_SECONDS` once HTTPS works.
 6. Set `CONTACT_NOTIFY_EMAIL` and the `EMAIL_` values if you want an email for each message.
+
+## Amharic
+
+The website is in English only. The Amharic fields and texts stay in the database, and the API still answers
+`?lang=am`. The dashboard hides them. `STUDIO_AMHARIC = True` in `config/settings/base.py` brings back the fields,
+statistics and translation pages. `scripts/amharic/` holds the Amharic for a fresh import.
+
+`manage.py apply_redesign_text` puts the texts of the redesign into the profile and highlights. It only changes a text
+that is still exactly the one from the first import.

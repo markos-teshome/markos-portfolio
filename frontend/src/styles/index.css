@@ -3,8 +3,7 @@
 @import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/jetbrains-mono';
 
-/* Two sources for Ethiopic. English pages show only a few letters, so they use a
-   small subset. Amharic pages load the full font (see html[lang='am'] below). */
+/* The few Ethiopic letters in the language research figures. */
 @font-face {
   font-family: 'Ethiopic Subset';
   src: url('../assets/fonts/noto-sans-ethiopic-subset.woff2') format('woff2');
@@ -12,85 +11,82 @@
   font-display: swap;
   unicode-range: U+1200-139F;
 }
-@font-face {
-  font-family: 'Ethiopic Full';
-  src: url('@fontsource-variable/noto-sans-ethiopic/files/noto-sans-ethiopic-ethiopic-wght-normal.woff2')
-    format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F;
-}
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens ----------
+   About 70% neutral, 20% surfaces, 10% colour. Indigo is the brand, blue is for links and controls,
+   cyan is the accent, gold is only for recognition. */
 
 :root,
 [data-theme='light'] {
   color-scheme: light;
   --bg: #f8fafc;
-  --bg-alt: #eef3fa;
+  --bg-alt: #f1f5f9;
   --surface: #ffffff;
-  --ink: #101c33;
+  --raised: #ffffff;
+  --ink: #0f172a;
   --muted: #475569;
-  --line: #d9e2ee;
+  --line: #e2e8f0;
   --line-strong: #7688a1;
 
-  --brand: #2563eb;
-  --brand-solid: #2563eb;
-  --brand-solid-hover: #1d4fc4;
-  --brand-text: #1d4ed8;
-  --brand-faint: #dfe9fd;
-  --indigo: #4f46e5;
-  --accent: #0d9488;
-  --accent-text: #0f766e;
+  --brand: #4338ca;
+  --brand-solid: #4338ca;
+  --brand-solid-hover: #3730a3;
+  --brand-text: #4338ca;
+  --brand-faint: #eceefe;
+  --link: #2563eb;
+  --accent: #0e7490;
+  --accent-text: #0e7490;
   --award: #855808;
-  --award-faint: #f8edd3;
+  --award-faint: #faf1dc;
   --positive: #047857;
   --danger: #be123c;
 
-  /* Research band: a quiet indigo tint instead of another navy block. */
-  --band: #ecedfc;
-  --band-line: #cfd1f3;
-  --band-cell: #ffffff;
-
-  --glow-a: rgb(37 99 235 / 0.1);
-  --glow-b: rgb(13 148 136 / 0.08);
-  --shadow-card: 0 1px 2px rgb(16 28 51 / 0.05), 0 8px 24px -12px rgb(16 28 51 / 0.14);
-  --shadow-lift: 0 2px 4px rgb(16 28 51 / 0.06), 0 24px 48px -20px rgb(16 28 51 / 0.28);
+  --spectrum: linear-gradient(100deg, #4338ca, #2563eb 52%, #0e7490);
+  --mesh-a: rgb(67 56 202 / 0.16);
+  --mesh-b: rgb(37 99 235 / 0.13);
+  --mesh-c: rgb(14 165 199 / 0.15);
+  --grid-line: rgb(15 23 42 / 0.055);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.18);
+  --shadow-lift: 0 2px 6px rgb(15 23 42 / 0.05), 0 32px 64px -28px rgb(30 27 105 / 0.35);
+  --shadow-portrait: 0 2px 8px rgb(15 23 42 / 0.1), 0 40px 72px -32px rgb(30 27 105 / 0.5);
+  --portrait-edge: rgb(255 255 255 / 0.22);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #070b14;
-  --bg-alt: #0c1424;
-  --surface: #13213a;
+  --bg: #080b14;
+  --bg-alt: #0d1422;
+  --surface: #101828;
+  --raised: #152036;
   --ink: #f8fafc;
-  --muted: #b3c0d4;
-  --line: #22324f;
-  --line-strong: #6b7f9f;
+  --muted: #a8b5ca;
+  --line: #243047;
+  --line-strong: #6b7c99;
 
-  --brand: #60a5fa;
-  --brand-solid: #2563eb;
-  --brand-solid-hover: #3b76f0;
-  --brand-text: #8fbdfc;
-  --brand-faint: #1a2f55;
-  --indigo: #818cf8;
-  --accent: #38bdf8;
-  --accent-text: #38bdf8;
-  --award: #d4a853;
-  --award-faint: #2d2616;
-  --positive: #34d399;
+  --brand: #7b7ff5;
+  --brand-solid: #5b5fef;
+  --brand-solid-hover: #4a4edb;
+  --brand-text: #a9b1ff;
+  --brand-faint: #1a1e40;
+  --link: #6ea8ff;
+  --accent: #22d3ee;
+  --accent-text: #22d3ee;
+  --award: #d4af73;
+  --award-faint: #2a2418;
+  --positive: #10b981;
   --danger: #fda4af;
 
-  --band: #12143a;
-  --band-line: #2e3270;
-  --band-cell: #1a1d4d;
-
-  --glow-a: rgb(59 130 246 / 0.16);
-  --glow-b: rgb(79 70 229 / 0.12);
+  --spectrum: linear-gradient(100deg, #8d90fb, #5a9bfb 52%, #22d3ee);
+  --mesh-a: rgb(99 102 241 / 0.28);
+  --mesh-b: rgb(59 130 246 / 0.2);
+  --mesh-c: rgb(34 211 238 / 0.15);
+  --grid-line: rgb(161 174 195 / 0.07);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-lift: 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 32px 64px -28px rgb(0 0 0 / 0.85);
+  --shadow-portrait: 0 40px 80px -32px rgb(0 0 0 / 0.9);
+  --portrait-edge: rgb(168 181 202 / 0.24);
 }
 
 /* Each project illustration sits on its own tint. */
@@ -98,12 +94,12 @@
   --t-paper: #ffffff;
   --t-ink: #101c33;
 
-  /* Solid colour panels, the same in both themes. */
-  --panel-from: #2158d8;
-  --panel-to: #4a3fd6;
+  /* The deep panel behind the closing invitation, the same in both themes. */
+  --panel: #12123a;
   --panel-tile: #4f46e5;
-  --on-panel: #1b2f78;
-  --on-panel-hover: #e6ecff;
+  --on-panel: #1e1b69;
+  --on-panel-hover: #e6e9ff;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 .tint-blue {
   --t-bg: #dce8fd;
@@ -172,24 +168,19 @@
 }
 
 :root {
-  --ethiopic: 'Ethiopic Subset', 'Ethiopic Full';
-  --fs-display: clamp(2.625rem, 1.35rem + 4.6vw, 5rem);
-  --lh-display: 1.01;
-  --fs-title: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
-  --fs-heading: clamp(2rem, 1.55rem + 1.7vw, 3rem);
-  --fs-lead: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
-  --track: -0.03em;
+  --ethiopic: 'Ethiopic Subset';
+  --fs-display: clamp(2.625rem, 1.3rem + 4.7vw, 5.25rem);
+  --fs-title: clamp(2.25rem, 1.55rem + 2.7vw, 4rem);
+  --fs-heading: clamp(2rem, 1.5rem + 2vw, 3.125rem);
+  --fs-lead: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
 }
 
-/* Ethiopic letters are wider and taller than Latin ones, and are not tracked in. */
-html[lang='am'] {
-  --ethiopic: 'Ethiopic Full';
-  --fs-display: clamp(2.25rem, 1.3rem + 3.4vw, 4.25rem);
-  --lh-display: 1.16;
-  --fs-title: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
-  --fs-heading: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
-  --fs-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --track: 0;
+/* A laptop whose browser leaves little height: the hero keeps its buttons and links in view. */
+@custom-variant short (@media (width >= 64rem) and (height < 45rem));
+@media (width >= 64rem) and (height < 45rem) {
+  :root {
+    --fs-display: clamp(2.625rem, 1.3rem + 4.7vw, 4.25rem);
+  }
 }
 
 @theme inline {
@@ -205,43 +196,41 @@ html[lang='am'] {
   --color-brand-solid-hover: var(--brand-solid-hover);
   --color-brand-text: var(--brand-text);
   --color-brand-faint: var(--brand-faint);
-  --color-indigo: var(--indigo);
+  --color-link: var(--link);
+  --color-raised: var(--raised);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-award: var(--award);
   --color-award-faint: var(--award-faint);
   --color-positive: var(--positive);
   --color-danger: var(--danger);
-  --color-band: var(--band);
-  --color-band-line: var(--band-line);
-  --color-band-cell: var(--band-cell);
 
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
 
-  --font-sans: 'Inter Variable', var(--ethiopic), system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', var(--ethiopic), system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', var(--ethiopic), ui-monospace, monospace;
 
   --text-display: var(--fs-display);
-  --text-display--line-height: var(--lh-display);
-  --text-display--letter-spacing: var(--track);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
   --text-title: var(--fs-title);
-  --text-title--line-height: 1.12;
-  --text-title--letter-spacing: var(--track);
+  --text-title--line-height: 1.06;
+  --text-title--letter-spacing: -0.03em;
   --text-heading: var(--fs-heading);
-  --text-heading--line-height: 1.15;
-  --text-heading--letter-spacing: var(--track);
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.03em;
   --text-lead: var(--fs-lead);
   --text-lead--line-height: 1.4;
-  --text-lead--letter-spacing: calc(var(--track) / 2);
+  --text-lead--letter-spacing: -0.015em;
 }
 
 /* ---------- Base ---------- */
 
 @layer base {
   html {
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -253,9 +242,6 @@ html[lang='am'] {
     font-size: 1.0625rem;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
-  }
-  html[lang='am'] body {
-    line-height: 1.8;
   }
 
   h1,
@@ -320,42 +306,179 @@ html[lang='am'] {
 
   .card {
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 14px;
     background: var(--surface);
     box-shadow: var(--shadow-card);
   }
 
-  /* Soft light behind page tops. Reaches up behind the transparent header and fades out below. */
-  .hero-light {
+  /* The indigo to cyan spectrum. Used for one phrase per page at most. */
+  .spectrum-text {
+    background: var(--spectrum);
+    background-clip: text;
+    color: transparent;
+    /* Descenders and the last letter stay inside the painted area. */
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+    padding-right: 0.04em;
+  }
+
+  /* Light behind page tops. Reaches up behind the transparent header and fades out below. */
+  .page-top {
     position: relative;
     isolation: isolate;
-    margin-top: -4rem;
-    padding-top: 4rem;
+    margin-top: -4.25rem;
+    padding-top: 4.25rem;
   }
-  .hero-light::before {
-    content: '';
+
+  /* Signature background: slow coloured light, a fine grid and a few route lines. */
+  .backdrop {
     position: absolute;
     inset: 0;
     z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mask: linear-gradient(#000 62%, transparent);
+  }
+  .backdrop-light {
+    position: absolute;
+    width: 56rem;
+    height: 44rem;
+    border-radius: 50%;
+  }
+  .backdrop-light:nth-child(1) {
+    right: -14rem;
+    top: -14rem;
+    background: radial-gradient(closest-side, var(--mesh-a), transparent);
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .backdrop-light:nth-child(2) {
+    right: 12%;
+    bottom: -22rem;
+    background: radial-gradient(closest-side, var(--mesh-c), transparent);
+    animation: drift-b 32s ease-in-out infinite alternate;
+  }
+  .backdrop-light:nth-child(3) {
+    left: -26rem;
+    top: 0;
+    background: radial-gradient(closest-side, var(--mesh-b), transparent);
+    animation: drift-c 38s ease-in-out infinite alternate;
+  }
+  .backdrop-grid {
+    position: absolute;
+    inset: 0;
     background:
-      radial-gradient(48rem 34rem at 82% 30%, var(--glow-a), transparent 70%),
-      radial-gradient(36rem 26rem at 8% 85%, var(--glow-b), transparent 70%);
-    mask: linear-gradient(#000 55%, transparent);
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 -1px / 64px 64px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) -1px 0 / 64px 64px;
+    mask: radial-gradient(60rem 36rem at 78% 34%, #000, transparent);
+  }
+  /* Hero photo: soft indigo and cyan light, a network of points, then the photo with a thin edge. */
+  .portrait-light {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(closest-side at 34% 36%, var(--mesh-a), transparent),
+      radial-gradient(closest-side at 68% 68%, var(--mesh-c), transparent);
+  }
+  .neural-field {
+    position: absolute;
+    inset: -40%;
+    pointer-events: none;
+  }
+  .neural-lines {
+    width: 100%;
+    color: var(--brand);
+    /* Under the text on narrow screens, so it fades above and below the photo. Beside it on wide ones. */
+    mask: linear-gradient(transparent 15%, #000 23%, #000 77%, transparent 84%);
+  }
+  /* A signal is 1% of the field, so 10% of its own size is one unit of the drawing. Only its transform moves. */
+  .neural-signal {
+    display: none;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1%;
+    height: 1%;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent) 55%, transparent);
+    opacity: 0;
+    animation: signal-top 11s linear infinite;
+  }
+  .neural-signal:nth-of-type(2) {
+    animation: signal-side 13s 3s linear infinite;
+  }
+  .neural-signal:nth-of-type(3) {
+    animation: signal-bottom 10s 6s linear infinite;
+  }
+  @media (width >= 64rem) {
+    .neural-lines {
+      mask: linear-gradient(90deg, transparent 12%, #000 34%);
+    }
+    .neural-signal {
+      display: block;
+    }
+  }
+  .portrait-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow: var(--shadow-portrait);
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 500ms var(--ease);
+  }
+  .portrait-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--portrait-edge);
+  }
+  .portrait-frame img {
+    transition: transform 900ms var(--ease);
+  }
+  @media (hover: hover) {
+    .portrait-frame:hover img {
+      transform: scale(1.025);
+    }
+  }
+
+  /* Secondary roles share one grid cell and take turns. */
+  .role {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(70%);
+    transition:
+      transform 600ms var(--ease),
+      opacity 350ms ease-out;
+  }
+  .role-current {
+    opacity: 1;
+    transform: none;
+    transition-delay: 160ms;
+  }
+  .role-previous {
+    transform: translateY(-70%);
   }
 
   .field {
     width: 100%;
-    min-height: 3rem;
+    min-height: 3.125rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
     background: var(--surface);
     color: var(--ink);
     padding: 0.7rem 0.875rem;
     font-size: 1rem;
-    transition: border-color 150ms;
+    transition:
+      border-color 180ms,
+      box-shadow 180ms;
   }
   .field:hover {
     border-color: var(--ink);
+  }
+  .field:focus {
+    outline: 2px solid transparent; /* Shown in forced colours. */
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 24%, transparent);
   }
   .field[aria-invalid='true'] {
     border-color: var(--danger);
@@ -380,23 +503,30 @@ html[lang='am'] {
   }
 }
 
-/* ---------- Motion ---------- */
+/* ---------- Motion ----------
+   Small steps 150-220ms, buttons 200-300ms, reveals 350-550ms, the hero 500-800ms. */
 
 @keyframes rise-in {
   from {
-    transform: translateY(14px);
+    transform: translateY(16px);
     opacity: 0;
+  }
+}
+@keyframes word-in {
+  from {
+    transform: translateY(105%);
   }
 }
 @keyframes portrait-in {
   from {
-    transform: translate(-14px, -14px);
+    transform: translateY(18px) scale(0.97);
+    opacity: 0;
   }
 }
 @keyframes page-in {
   from {
-    transform: translateY(6px);
-    opacity: 0.4;
+    transform: translateY(8px);
+    opacity: 0.3;
   }
 }
 @keyframes drop-in {
@@ -405,44 +535,253 @@ html[lang='am'] {
     opacity: 0;
   }
 }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes grow-x {
   from {
     transform: scaleX(0);
   }
 }
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes ping-soft {
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes drift-a {
+  to {
+    transform: translate(-9rem, 6rem) scale(1.12);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(7rem, -5rem) scale(1.15);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate(9rem, 7rem) scale(0.92);
+  }
+}
+/* The points of NeuralField that each signal passes, less half its size. */
+@keyframes signal-top {
+  0% {
+    transform: translate(2570%, 1370%);
+    opacity: 0;
+  }
+  16.67% {
+    transform: translate(3630%, 910%);
+    opacity: 1;
+  }
+  33.33% {
+    transform: translate(4730%, 1530%);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(5870%, 790%);
+    opacity: 1;
+  }
+  66.67% {
+    transform: translate(6950%, 1450%);
+    opacity: 1;
+  }
+  83.33% {
+    transform: translate(8070%, 870%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(9150%, 1630%);
+    opacity: 0;
+  }
+}
+@keyframes signal-side {
+  0% {
+    transform: translate(9150%, 1630%);
+    opacity: 0;
+  }
+  14.29% {
+    transform: translate(8410%, 2450%);
+    opacity: 1;
+  }
+  28.57% {
+    transform: translate(9450%, 3130%);
+    opacity: 1;
+  }
+  42.86% {
+    transform: translate(8330%, 3970%);
+    opacity: 1;
+  }
+  57.14% {
+    transform: translate(9610%, 4810%);
+    opacity: 1;
+  }
+  71.43% {
+    transform: translate(8430%, 5610%);
+    opacity: 1;
+  }
+  85.71% {
+    transform: translate(9390%, 6590%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(8370%, 7390%);
+    opacity: 0;
+  }
+}
+@keyframes signal-bottom {
+  0% {
+    transform: translate(3130%, 8450%);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(4250%, 9070%);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(5430%, 8430%);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(6550%, 9110%);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(7650%, 8450%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(8370%, 7390%);
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(var(--reach) at var(--x) var(--y));
+  }
+}
 
+/* Entrances take their place in a sequence from --i. */
 .rise-in {
-  animation: rise-in 400ms ease-out backwards;
+  animation: rise-in 600ms var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.04em;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.word > span {
+  display: inline-block;
+  animation: word-in 720ms var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
 }
 .portrait-in {
-  animation: portrait-in 600ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  animation: portrait-in 800ms var(--ease) backwards;
 }
 .page-in {
-  animation: page-in 220ms ease-out;
+  animation: page-in 260ms var(--ease);
 }
 .drop-in {
-  animation: drop-in 160ms ease-out;
+  animation: drop-in 180ms var(--ease);
+}
+.fade-in {
+  animation: fade-in 380ms ease-out;
+}
+.ping-soft {
+  animation: ping-soft 2.6s ease-out infinite;
+}
+[data-paused] *,
+[data-paused] *::before {
+  animation-play-state: paused !important;
+}
+/* The pause button of the hero stops what repeats, never an entrance. */
+[data-still] :is(.backdrop-light, .neural-signal, .ping-soft) {
+  animation-play-state: paused !important;
 }
 
-/* Reading progress on long case studies, driven by scroll without JavaScript. */
+/* The logo draws itself once per visit, and its diamond turns on hover. */
+.logo-draw path {
+  stroke-dasharray: 1;
+  animation: draw 700ms 120ms ease-in-out backwards;
+}
+.logo-draw .logo-mark {
+  stroke-dasharray: none;
+  animation: pop 420ms 700ms var(--ease) backwards;
+}
+.logo-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 450ms var(--ease);
+}
+a:hover > svg .logo-mark {
+  transform: rotate(180deg);
+}
+
+/* Reading progress and the career line follow the scroll without JavaScript. */
 .read-progress {
   display: none;
 }
 @supports (animation-timeline: scroll()) {
   .read-progress {
     display: block;
-    position: fixed;
-    inset: 4rem 0 auto;
-    z-index: 39;
+    position: absolute;
+    inset: auto 0 -1px;
     height: 2px;
-    background: var(--brand);
+    background: var(--spectrum);
     transform-origin: 0 50%;
     animation: grow-x linear both;
     animation-timeline: scroll(root);
   }
+  .career-line {
+    transform-origin: 50% 0;
+    animation: grow-y linear both;
+    animation-timeline: view();
+    animation-range: cover 18% cover 62%;
+  }
 }
 
-/* Applied by ThemeProvider only while the theme is changing. */
+/* A light passes over the main button on hover. */
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  transform: translateX(-110%);
+}
+.sheen:hover::after {
+  transform: translateX(110%);
+  transition: transform 600ms var(--ease);
+}
+
+/* Applied by ThemeProvider only while the theme is changing, where circular reveals are not supported. */
 .theme-transition,
 .theme-transition * {
   transition:
@@ -451,6 +790,31 @@ html[lang='am'] {
     border-color 220ms ease,
     fill 220ms ease,
     stroke 220ms ease !important;
+}
+.theme-reveal::view-transition-old(root) {
+  animation: none;
+}
+.theme-reveal::view-transition-new(root) {
+  animation: theme-reveal 560ms var(--ease);
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease);
+}
+
+/* If the animation code cannot load, nothing may stay hidden. */
+.no-motion [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Phones keep the colour but not the movement behind it. */
+@media (width < 48rem) {
+  .backdrop-light {
+    animation: none !important;
+    width: 34rem;
+    height: 30rem;
+  }
 }
 
 /* Modal dialogs: mobile menu, command palette and image viewer. */
@@ -468,7 +832,7 @@ html[lang='am'] {
   transform: none;
 }
 .modal::backdrop {
-  background: rgb(4 8 18 / 0.6);
+  background: rgb(4 8 18 / 0.62);
 }
 .modal-viewer::backdrop {
   background: rgb(4 8 18 / 0.94);
@@ -484,8 +848,9 @@ html:has(dialog[open]) {
   scrollbar-gutter: stable;
 }
 
+/* Set by Layout for links within a page. Going to another page must not glide from the old position. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html[data-smooth] {
     scroll-behavior: smooth;
   }
 }
@@ -497,6 +862,11 @@ html:has(dialog[open]) {
     /* Not a tiny duration: that would make every property on every element animate for a frame. */
     animation: none !important;
     transition: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
   .read-progress {
     display: none;

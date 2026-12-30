@@ -1,0 +1,4 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div id="content-main"><section class="card">{% include "dashboard/log.html" with detailed=True %}{% include "dashboard/pages.html" %}</section></div>
+{% endblock %}

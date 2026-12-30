@@ -17,10 +17,10 @@ export function FilterButtons({ label, options, value, onChange }: Props) {
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'min-h-11 rounded-full border px-4 text-[0.9375rem] font-medium transition-colors',
+            'min-h-11 rounded-lg px-4 text-[0.9375rem] font-medium transition-colors duration-200',
             option.value === value
-              ? 'border-transparent bg-brand-solid text-white'
-              : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
+              ? 'bg-brand-solid text-white'
+              : 'bg-bg-alt text-muted hover:bg-brand-faint hover:text-brand-text',
           )}
         >
           {option.label}

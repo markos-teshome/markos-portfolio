@@ -1,5 +1,5 @@
 import { FileText } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { ExperienceChart } from '@/components/common/ExperienceChart';
 import { ExperienceList } from '@/components/common/ExperienceList';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -10,7 +10,6 @@ import { usePageSeo } from '@/hooks/useSeo';
 
 export function ExperiencePage() {
   usePageSeo('experience');
-  const { t } = useTranslation();
   const { experience } = usePortfolio();
   const groups = [
     { id: 'software', title: t('pages.experience.software'), roles: experience.filter((role) => !role.nonTechnical) },
@@ -31,15 +30,15 @@ export function ExperiencePage() {
           <section
             key={group.id}
             aria-labelledby={`${group.id}-title`}
-            className="grid gap-x-14 gap-y-8 border-line py-12 md:py-16 lg:grid-cols-[17rem_minmax(0,1fr)] [&+section]:border-t"
+            className="py-14 md:py-20"
           >
-            <h2 id={`${group.id}-title`} className="text-2xl md:text-3xl">
+            <h2 id={`${group.id}-title`} className="mb-10 text-heading">
               {group.title}
             </h2>
             <ExperienceList roles={group.roles} />
           </section>
         ))}
-        <section aria-labelledby="hire-title" className="rounded-[28px] bg-brand-faint p-7 md:p-12">
+        <section aria-labelledby="hire-title" className="border-t border-line pt-14 md:pt-20">
           <h2 id="hire-title" className="text-heading">
             {t('pages.experience.hireTitle')}
           </h2>

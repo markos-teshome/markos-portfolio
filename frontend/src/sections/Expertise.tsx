@@ -1,5 +1,6 @@
+import { ArrowRight } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Link } from 'react-router';
 import { skillIcons } from '@/components/common/skill-icons';
 import { ArrowLink } from '@/components/ui/ArrowLink';
@@ -9,20 +10,7 @@ import { usePortfolio } from '@/context/portfolio-context';
 import type { Technology } from '@/types/content';
 import { cn } from '@/utils/cn';
 import { slugify } from '@/utils/format';
-import { technologyEvidence, type TechnologyLevel } from '@/utils/projects';
-
-/** Levels differ by shape as well as color: solid, outlined, hollow round, small dot. */
-const levelMarks: Record<TechnologyLevel, string> = {
-  professional: 'rotate-45 bg-brand',
-  project: 'rotate-45 border-2 border-brand',
-  exploring: 'rounded-full border-2 border-accent',
-  familiar: 'scale-75 rounded-full bg-line-strong',
-};
-const levels = Object.keys(levelMarks) as TechnologyLevel[];
-
-const LevelMark = ({ level }: { level: TechnologyLevel }) => (
-  <span aria-hidden className={cn('inline-block size-2.5 shrink-0', levelMarks[level])} />
-);
+import { technologyEvidence } from '@/utils/projects';
 
 function TechIcon({ name, className }: { name: string; className: string }) {
   const Icon = skillIcons[name];
@@ -37,57 +25,60 @@ function TechIcon({ name, className }: { name: string; className: string }) {
 
 /** What one technology was used for, worked out from projects and roles. */
 function Detail({ technology }: { technology: Technology }) {
-  const { t } = useTranslation();
   const { projects, experience } = usePortfolio();
   const evidence = technologyEvidence(technology, projects, experience);
   return (
-    <div aria-live="polite" className="card p-6 lg:sticky lg:top-24">
+    <div key={technology.name} className="fade-in">
       <div className="flex items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-faint text-brand-text">
-          <TechIcon name={technology.name} className="size-6" />
-        </span>
-        <h3 className="text-2xl leading-tight">{technology.name}</h3>
+        <TechIcon name={technology.name} className="size-9 shrink-0 text-brand-text" />
+        <h3 className="text-[1.75rem] leading-tight tracking-tight">{technology.name}</h3>
       </div>
-      <p className="mt-4 flex items-center gap-2.5 font-medium">
-        <LevelMark level={evidence.level} /> {t(`pages.expertise.levels.${evidence.level}`)}
+      <p className="mt-4 text-muted">
+        <strong className="font-medium text-ink">{t(`pages.expertise.levels.${evidence.level}`)}.</strong>{' '}
+        {t(`pages.expertise.levelNotes.${evidence.level}`)}
       </p>
-      <p className="mt-1 text-[0.9375rem] text-muted">{t(`pages.expertise.levelNotes.${evidence.level}`)}</p>
+      {evidence.projects.length > 0 && (
+        <>
+          <h4 className="mt-6 font-mono text-sm font-normal text-muted">{t('pages.expertise.usedIn')}</h4>
+          <ul className="mt-1">
+            {evidence.projects.slice(0, 4).map((project) => (
+              <li key={project.slug}>
+                <Link
+                  to={`/projects/${project.slug}`}
+                  className="group flex min-h-11 items-center justify-between gap-4 border-b border-line font-medium transition-colors duration-200 hover:text-brand-text"
+                >
+                  {project.shortTitle ?? project.title}
+                  <ArrowRight aria-hidden className="size-4 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-1" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {evidence.roles.length > 0 && (
         <>
-          <h4 className="mt-5 font-sans text-[0.9375rem] font-medium text-muted">{t('pages.expertise.roles')}</h4>
-          <ul className="mt-1">
+          <h4 className="mt-6 font-mono text-sm font-normal text-muted">{t('pages.expertise.roles')}</h4>
+          <ul className="mt-2 space-y-1">
             {evidence.roles.map((role) => (
-              <li key={role.id} className="py-0.5">
-                {role.organisation}
+              <li key={role.id}>
+                <span className="font-medium">{role.organisation}</span>
+                <span className="text-muted">{t('comma') + role.role}</span>
               </li>
             ))}
           </ul>
         </>
       )}
       {evidence.projects.length > 0 && (
-        <>
-          <h4 className="mt-5 font-sans text-[0.9375rem] font-medium text-muted">{t('pages.expertise.usedIn')}</h4>
-          <ul className="mt-1">
-            {evidence.projects.slice(0, 3).map((project) => (
-              <li key={project.slug}>
-                <Link to={`/projects/${project.slug}`} className="inline-flex min-h-8 items-center hover:text-brand-text">
-                  <span className="link">{project.shortTitle ?? project.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ArrowLink to={`/projects?tech=${slugify(technology.name)}`} className="mt-2">
-            {t('pages.expertise.browse', { name: technology.name })}
-          </ArrowLink>
-        </>
+        <ArrowLink to={`/projects?tech=${slugify(technology.name)}`} className="mt-3">
+          {t('pages.expertise.browse', { name: technology.name })}
+        </ArrowLink>
       )}
     </div>
   );
 }
 
 export function Expertise() {
-  const { t } = useTranslation();
-  const { technologyGroups, technologies, projects, experience } = usePortfolio();
+  const { technologyGroups, technologies } = usePortfolio();
   const groups = technologyGroups.filter((group) => technologies.some((item) => item.group === group.id));
   const inGroup = (id: string) => technologies.filter((item) => item.group === id);
   const [groupId, setGroupId] = useState(() => (groups[1] ?? groups[0])?.id ?? '');
@@ -115,7 +106,7 @@ export function Expertise() {
   };
 
   return (
-    <section id="expertise" aria-labelledby="expertise-title" className="py-16 md:py-24">
+    <section id="expertise" aria-labelledby="expertise-title" className="py-20 md:py-28">
       <Container>
         <SectionHeading id="expertise-title" title={t('pages.expertise.title')} intro={t('pages.expertise.intro')} />
         <div
@@ -123,7 +114,7 @@ export function Expertise() {
           role="tablist"
           aria-label={t('pages.expertise.groups')}
           onKeyDown={onKeyDown}
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-x-7 gap-y-1 border-b border-line"
         >
           {groups.map((group) => {
             const current = group.id === groupId;
@@ -138,10 +129,9 @@ export function Expertise() {
                 tabIndex={current ? 0 : -1}
                 onClick={() => openGroup(group.id)}
                 className={cn(
-                  'min-h-11 rounded-full border px-4 text-[0.9375rem] font-medium transition-colors',
-                  current
-                    ? 'border-transparent bg-brand-solid text-white'
-                    : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
+                  'relative min-h-12 font-medium transition-colors duration-200',
+                  'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:bg-brand after:transition-transform after:duration-300 after:ease-(--ease)',
+                  current ? 'text-ink' : 'text-muted after:scale-x-0 hover:text-ink',
                 )}
               >
                 {group.name}
@@ -153,46 +143,38 @@ export function Expertise() {
           id="expertise-panel"
           role="tabpanel"
           aria-labelledby={`tab-${groupId}`}
-          className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
+          className="mt-8 grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
         >
-          <div>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {inGroup(groupId).map((item) => {
-                const { level } = technologyEvidence(item, projects, experience);
-                const current = item.name === selected;
-                return (
-                  <li key={item.name}>
-                    <button
-                      type="button"
-                      aria-pressed={current}
-                      onClick={() => setSelected(item.name)}
+          <ul key={groupId} className="grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3">
+            {inGroup(groupId).map((item, i) => {
+              const current = item.name === selected;
+              return (
+                <li key={item.name} className="rise-in" style={{ '--i': Math.min(i, 8) * 0.6 } as React.CSSProperties}>
+                  <button
+                    type="button"
+                    aria-pressed={current}
+                    onClick={() => setSelected(item.name)}
+                    className={cn(
+                      'group flex min-h-14 w-full items-center gap-3.5 rounded-[10px] px-3 py-2 text-left font-medium leading-tight transition-colors duration-200',
+                      current ? 'bg-brand-faint text-brand-text' : 'hover:bg-bg-alt',
+                    )}
+                  >
+                    <TechIcon
+                      name={item.name}
                       className={cn(
-                        'flex size-full min-h-24 flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-colors',
-                        current ? 'border-brand bg-brand-faint' : 'border-line bg-surface hover:border-line-strong',
+                        'size-6 shrink-0 transition-[color,transform] duration-200 group-hover:scale-110',
+                        current ? 'text-brand-text' : 'text-muted group-hover:text-ink',
                       )}
-                    >
-                      <span className="flex w-full items-center justify-between">
-                        <TechIcon name={item.name} className="size-6 text-brand-text" />
-                        <LevelMark level={level} />
-                      </span>
-                      <span className="font-medium leading-tight">
-                        {item.name}
-                        <span className="sr-only">, {t(`pages.expertise.levels.${level}`)}</span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <ul aria-hidden className="mt-5 flex flex-wrap gap-x-6 gap-y-1.5 text-[0.9375rem] text-muted">
-              {levels.map((level) => (
-                <li key={level} className="flex items-center gap-2.5">
-                  <LevelMark level={level} /> {t(`pages.expertise.levels.${level}`)}
+                    />
+                    <span className="min-w-0 break-words">{item.name}</span>
+                  </button>
                 </li>
-              ))}
-            </ul>
+              );
+            })}
+          </ul>
+          <div aria-live="polite" className="border-t border-line pt-8 lg:sticky lg:top-24 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+            <Detail technology={technology} />
           </div>
-          <Detail technology={technology} />
         </div>
       </Container>
     </section>

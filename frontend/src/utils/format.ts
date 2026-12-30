@@ -1,14 +1,14 @@
 import type { PartialDate } from '@/types/content';
 
-/** "2025-04" becomes "Apr 2025" in the given language. A year on its own is returned unchanged. */
-export function formatMonth(date: PartialDate, language = 'en'): string {
+/** "2025-04" becomes "Apr 2025". A year on its own is returned unchanged. */
+export function formatMonth(date: PartialDate): string {
   if (!date.includes('-')) return date;
-  return new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${date}-01T00:00:00Z`),
   );
 }
 
-/** English period for the resume documents. Page components use useFormat instead. */
+/** The period as it is written in the resume documents. Page components use useFormat instead. */
 export function formatPeriod(start: PartialDate, end: PartialDate | null): string {
   if (start === end) return formatMonth(start);
   return `${formatMonth(start)} to ${end ? formatMonth(end) : 'present'}`;

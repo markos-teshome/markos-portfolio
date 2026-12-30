@@ -1,6 +1,25 @@
 {% extends "admin/change_form.html" %}
-{% load admin_urls %}
+{% load admin_urls studio %}
+{% block content_title %}<h1>{% if original %}{{ original }}{% else %}Add {{ opts.verbose_name }}{% endif %}</h1>{% endblock %}
+{% block content_subtitle %}{% if original %}<p class="lead">{{ opts.verbose_name|capfirst }}</p>{% endif %}{% endblock %}
 {% block object-tools-items %}
+{% if studio_item %}<li class="tool-state">{% if studio_item.published %}<span class="pill pill-published">Published</span>{% else %}<span class="pill pill-draft">Draft</span>{% endif %}</li>
+{% if studio_item.published and opts.model_name == "project" %}<li><a href="{{ site_url }}/projects/{{ studio_item.slug }}" target="_blank" rel="noopener">View on the website</a></li>{% endif %}{% endif %}
 {% if original %}<li><a href="{% url 'admin:preview' opts.model_name original.pk %}">Preview</a></li>{% endif %}
 {{ block.super }}
 {% endblock %}
+{% block field_sets %}
+{% if studio_tabs %}
+<div class="tabs" data-tabs="{{ opts.model_name }}">
+  {% for tab in studio_tabs %}
+  <section class="tab-panel" id="tab-{{ tab.id }}" data-label="{{ tab.label }}" data-errors="{{ tab.errors }}">
+    {% for fieldset in tab.fieldsets %}{% include "admin/includes/fieldset.html" with heading_level=2 prefix=tab.id id_prefix=0 id_suffix=forloop.counter0 %}{% endfor %}
+    {% if tab.id == "media" %}<p class="tab-note">The first published screenshot is the cover on the project card. Choose “Use as cover” on another one to change it, then save. If that cover is a phone picture, the card shows up to three phones.</p>{% endif %}
+    {% if tab.id == "links" %}<p class="tab-note">Add one row for each address: website, frontend repository, backend repository and so on. A link stays hidden until you tick “Public”. Full addresses only, starting with https://.</p>{% endif %}
+    {% for inline_admin_formset in tab.inlines %}{% include inline_admin_formset.opts.template %}{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block inline_field_sets %}{% if not studio_tabs %}{{ block.super }}{% endif %}{% endblock %}

@@ -1,7 +1,5 @@
-import type { Dictionary } from '../en/index.ts';
-
-/** Amharic interface text. Points to check are listed in references/AMHARIC_REVIEW.md. */
-export const am: Dictionary = {
+/** Amharic interface text of the former bilingual website. Not used by any code; kept so that the work is not lost. Points to check are listed in references/AMHARIC_REVIEW.md. */
+export const am = {
   period: 'ከ{{start}} እስከ {{end}}',
   present: 'አሁን',
   comma: '፣ ',

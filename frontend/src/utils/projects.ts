@@ -40,7 +40,7 @@ export function filterProjects(
     if (words.length === 0) return true;
     const text = [
       project.title,
-      project.slug.replaceAll('-', ' '), // Finds projects by English name in any language.
+      project.slug.replaceAll('-', ' '),
       project.summary,
       ...project.categories.map(categoryName),
       ...project.technologies,

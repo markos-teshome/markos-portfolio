@@ -1,5 +1,4 @@
 import axios from 'axios';
-import type { Language } from '@/config/languages';
 import type { PortfolioContent } from '@/types/content';
 import { ContactError, type ContactValues } from './contact';
 import { apiBaseUrl } from './config';
@@ -41,11 +40,11 @@ const unwrap = (data: unknown) =>
     ? (data as { results: unknown[] }).results
     : data;
 
-/** Loads every section in one language. Fails as a whole, so a page is never half empty. */
-export async function fetchContent(language: Language): Promise<PortfolioContent> {
+/** Loads every section. Fails as a whole, so a page is never half empty. The site is English only. */
+export async function fetchContent(): Promise<PortfolioContent> {
   const entries = await Promise.all(
     Object.entries(endpoints).map(async ([key, path]) => {
-      const { data } = await client.get<unknown>(path, { params: { lang: language } });
+      const { data } = await client.get<unknown>(path, { params: { lang: 'en' } });
       return [key, unwrap(data)] as const;
     }),
   );

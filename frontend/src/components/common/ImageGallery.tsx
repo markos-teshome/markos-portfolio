@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import type { ContentImage } from '@/types/content';
 import { hasAsset } from '@/utils/assets';
 import { cn } from '@/utils/cn';
@@ -12,7 +12,6 @@ interface Props {
 
 /** Thumbnails that open the full-screen viewer. Files that do not exist are skipped. */
 export function ImageGallery({ images, className }: Props) {
-  const { t } = useTranslation();
   const [open, setOpen] = useState<number | null>(null);
   const available = images.filter((image) => hasAsset(image.src));
   if (available.length === 0) return null;

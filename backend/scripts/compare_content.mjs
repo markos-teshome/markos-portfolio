@@ -4,8 +4,9 @@
  * Usage: node backend/scripts/compare_content.mjs [http://127.0.0.1:8000/api/v1/]
  */
 import { source } from '../../frontend/src/data/index.ts';
-import { content as amharic } from '../../frontend/src/locales/am/content.ts';
-import { prepareContent, translate } from '../../frontend/src/services/prepare.ts';
+import { content as amharic } from './amharic/content.ts';
+import { prepareContent } from '../../frontend/src/services/prepare.ts';
+import { translate } from './amharic/translate.ts';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8000/api/v1/';
 const endpoints = {

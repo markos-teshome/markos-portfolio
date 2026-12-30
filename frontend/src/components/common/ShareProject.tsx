@@ -1,5 +1,5 @@
 import { Link2, Share2 } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Button } from '@/components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
 import { siteUrl } from '@/services/config';
@@ -7,7 +7,6 @@ import type { Project } from '@/types/content';
 
 /** Copies the project's address. Devices with a native share sheet also get a Share button. */
 export function ShareProject({ project }: { project: Project }) {
-  const { t } = useTranslation();
   const copy = useCopy();
   const url = `${siteUrl || window.location.origin}/projects/${project.slug}`;
 

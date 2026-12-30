@@ -1,16 +1,29 @@
 import { LazyMotion } from 'motion/react';
 import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Toaster } from 'react-hot-toast';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
-/** Loaded after first paint. Content is fully legible before it arrives. */
-const loadFeatures = () => import('./motion-features').then((module) => module.default);
+/** Loaded after first paint, in time for the first section below the fold. */
+const loadFeatures = () =>
+  import('./motion-features').then(
+    (module) => module.default,
+    (error: unknown) => {
+      document.documentElement.classList.add('no-motion'); // Shows everything that waits for its entrance.
+      throw error;
+    },
+  );
+
+/** Links within the current page glide to their target. Going to another page starts at the top at once. */
+function setGlide(event: React.MouseEvent) {
+  const link = (event.target as Element).closest?.('a');
+  const samePage = Boolean(link?.hash) && link?.pathname === window.location.pathname;
+  document.documentElement.toggleAttribute('data-smooth', samePage);
+}
 
 export function Layout() {
-  const { t } = useTranslation();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
@@ -19,6 +32,7 @@ export function Layout() {
   useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
+    document.documentElement.removeAttribute('data-smooth');
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
 
@@ -31,7 +45,7 @@ export function Layout() {
         {t('nav.skip')}
       </a>
       <Navbar />
-      <main id="main" ref={main} tabIndex={-1}>
+      <main id="main" ref={main} tabIndex={-1} onClickCapture={setGlide}>
         <div key={pathname} className="page-in">
           <Outlet />
         </div>

@@ -1,5 +1,5 @@
 import { Medal } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Link } from 'react-router';
 import { usePortfolio } from '@/context/portfolio-context';
 import { useFormat } from '@/hooks/useFormat';
@@ -7,7 +7,6 @@ import { ImageGallery } from './ImageGallery';
 
 /** Awards with a gold marker. Photos and certificates appear once approved files exist. */
 export function AwardList({ headingLevel: Heading = 'h3' }: { headingLevel?: 'h3' | 'h4' }) {
-  const { t } = useTranslation();
   const { month } = useFormat();
   const { awards, projects } = usePortfolio();
   return (

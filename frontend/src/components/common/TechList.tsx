@@ -1,8 +1,7 @@
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { cn } from '@/utils/cn';
 
 export function TechList({ items, limit, className }: { items: string[]; limit?: number; className?: string }) {
-  const { t } = useTranslation();
   if (items.length === 0) return null;
   const hidden = limit ? items.length - limit : 0;
   return (

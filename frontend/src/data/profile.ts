@@ -19,22 +19,30 @@ export const profile: Profile = {
   nativeName: 'ማርቆስ ተሾመ ሽፈራው',
   role: 'Software Engineer',
   headline: 'Software Engineer & Full-Stack Developer',
-  identities: ['Mobile developer', 'Aspiring AI researcher', 'Entrepreneur', 'Youth leader'],
+  identities: [
+    'Full-Stack Developer',
+    'Mobile Application Developer',
+    'Aspiring AI Researcher',
+    'Technology Entrepreneur',
+    'Digital Inclusion Advocate',
+  ],
   languages: [
     { name: 'Amharic', level: 'Native' },
     { name: 'English', level: 'Professional working proficiency' },
   ],
   intro:
-    'I build web and mobile applications that address practical challenges in transportation, education and digital accessibility. My interests extend to artificial intelligence, entrepreneurship and inclusive technology.',
+    'I build intelligent web and mobile applications that solve real-world challenges. My interests lie at the intersection of software engineering, artificial intelligence and technology for social impact.',
   resumeSummary:
     'Software engineer working across web and mobile with Django, React, Next.js, Flutter and PostgreSQL. Experience with learning platforms used by more than 200 students, WordPress sites, marketplace software and call center systems, much of it remote. BSc in Software Engineering, CGPA 3.85/4.00.',
   academicSummary:
     "Software Engineering graduate with a CGPA of 3.85/4.00 and a final year project ranked second among 114 in the Faculty of Computing. Seeking a master's degree in artificial intelligence or computer science to study intelligent transportation, accessible technology and data-driven public services.",
   about: {
-    lead: 'I build software for services people depend on, and I speak up for the people those services leave out.',
+    lead: 'Engineering practical solutions. Exploring intelligent systems.',
     short: [
-      'I studied software engineering at Bahir Dar University and worked alongside my studies: on learning platforms for an education center in Ohio, and on a marketplace at a software company in Ethiopia. After graduating I supported websites and a call center system for a company in Riyadh.',
-      'Over the same years I represented students with disabilities at my university and co-founded a digital services business. Those roles shaped the problems I choose to work on.',
+      "I'm Markos Teshome Shiferaw, a software engineer based in Addis Ababa, Ethiopia, specializing in full-stack web and mobile application development.",
+      "I graduated from Bahir Dar University with a CGPA of 3.85/4.00. My team's AI-powered Road Traffic Control System ranked second among 114 final-year projects in the Faculty of Computing.",
+      'My interests extend beyond software development to artificial intelligence, intelligent transportation systems, entrepreneurship and accessible technology.',
+      'I aspire to advance my research capabilities and develop intelligent solutions that create meaningful opportunities for communities in Ethiopia and beyond.',
     ],
     long: [
       'I am a software engineer from Ethiopia, and you can call me Mark. I build web applications with React, Next.js and Django, and mobile applications with Flutter.',
@@ -54,7 +62,7 @@ export const highlights: Highlight[] = [
     id: 'cgpa',
     value: '3.85',
     suffix: '/4.00',
-    label: 'CGPA',
+    label: 'Academic GPA',
     detail: 'BSc Software Engineering',
     icon: 'graduation',
   },
@@ -62,7 +70,7 @@ export const highlights: Highlight[] = [
     id: 'rank',
     value: '2nd',
     suffix: ' of 114',
-    label: 'Final year projects',
+    label: 'Faculty final-year project competition',
     detail: 'Faculty of Computing, 2026',
     icon: 'award',
   },
@@ -76,7 +84,7 @@ export const highlights: Highlight[] = [
   {
     id: 'resources',
     value: '500+',
-    label: 'Learning resources prepared',
+    label: 'Educational resources prepared',
     detail: 'Kindergarten to Grade 12',
     icon: 'book',
   },

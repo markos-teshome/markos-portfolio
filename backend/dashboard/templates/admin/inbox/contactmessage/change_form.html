@@ -1,0 +1,26 @@
+{% extends "admin/change_form.html" %}
+{% load admin_urls studio %}
+{% block content %}
+<div id="content-main" class="message-page">
+<article class="card message">
+  <header>
+    <h2>{{ original.subject }}</h2>
+    <p><strong>{{ original.name }}</strong> <a href="{{ email_draft }}">{{ original.email }}</a></p>
+    <p class="quiet">{{ original.get_inquiry_type_display }}. Received {{ original.received_at|date:"j F Y, H:i" }}</p>
+    <p><span class="pill pill-{{ original.status }}">{{ original.get_status_display }}</span>{% if original.suspicious %} <span class="pill pill-missing">Looks like spam</span>{% endif %}</p>
+  </header>
+  <div class="message-text">{{ original.message|linebreaks }}</div>
+</article>
+<aside class="card message-side" aria-label="Actions">
+  <a class="btn btn-primary" href="{{ email_draft }}">{% icon "reply" %} Write a reply</a>
+  <p class="help">Opens a draft in your own email program. The dashboard sends nothing and cannot see whether you sent it, so mark the message yourself afterwards.</p>
+  {% if has_change_permission %}<form method="post">{% csrf_token %}
+    {% if original.status != "replied" %}<button class="btn" name="_mark_replied" value="1">{% icon "check" %} Mark as replied</button>{% endif %}
+    {% if original.status != "archived" %}<button class="btn" name="_mark_archived" value="1">{% icon "archive" %} Archive</button>{% endif %}
+    <button class="btn" name="_mark_new" value="1">{% icon "mail" %} Mark as unread</button>
+  </form>{% endif %}
+  {% if has_delete_permission %}<a class="btn btn-danger" href="{% url opts|admin_urlname:'delete' original.pk %}">{% icon "trash-2" %} Delete</a>{% endif %}
+  {% if retention_days %}<p class="help">Visitors are told that messages are deleted after {{ retention_days }} days. That does not happen by itself: run the clean-up command in the owner guide.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}

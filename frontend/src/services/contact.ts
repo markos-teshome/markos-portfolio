@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import type { Dictionary } from '@/locales/en';
+import type { forms } from '@/text/forms';
 import { useApi } from './config';
 import { inquiryTypes } from './contact-types';
 
-export type ContactErrorKey = keyof Dictionary['forms']['errors'];
+export type ContactErrorKey = keyof (typeof forms)['errors'];
 const key = (name: ContactErrorKey) => name;
 
-/** Messages are translation keys under forms.errors, so errors follow the language. */
+/** Messages are keys of the texts under forms.errors. */
 export const contactSchema = z.object({
   name: z.string().trim().min(2, key('name')).max(100, key('tooLong')),
   email: z.email(key('email')),

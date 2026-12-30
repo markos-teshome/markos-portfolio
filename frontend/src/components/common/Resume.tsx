@@ -1,9 +1,9 @@
 import { Download, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { useEnglishPortfolio, useLanguage } from '@/context/portfolio-context';
+import { usePortfolio } from '@/context/portfolio-context';
 import type { Resume } from '@/types/content';
 import { hasAsset } from '@/utils/assets';
 
@@ -14,11 +14,9 @@ interface SheetProps {
   children: ReactNode;
 }
 
-/** A resume as a web page that prints cleanly on A4. The document is English in every language. */
+/** A resume as a web page that prints cleanly on A4. */
 export function ResumeSheet({ title, summary, kind, children }: SheetProps) {
-  const { t } = useTranslation();
-  const { language } = useLanguage();
-  const { profile, contact, socialLinks, resumes } = useEnglishPortfolio();
+  const { profile, contact, socialLinks, resumes } = usePortfolio();
   const current = resumes.find((resume) => resume.id === kind);
   const other = resumes.find((resume) => resume.id !== kind);
   return (
@@ -37,10 +35,8 @@ export function ResumeSheet({ title, summary, kind, children }: SheetProps) {
             {t(kind === 'engineering' ? 'resumePage.viewAcademic' : 'resumePage.viewEngineering')}
           </ButtonLink>
         )}
-        {language !== 'en' && <p className="w-full text-muted">{t('resumePage.englishOnly')}</p>}
       </div>
       <article
-        lang="en"
         className="resume card mx-auto max-w-[54rem] p-6 sm:p-10 md:p-14 print:rounded-none print:max-w-none print:border-0 print:p-0">
         <header className="border-b-2 border-brand pb-5">
           <h1 className="text-4xl leading-tight tracking-tight print:text-[22pt]">{profile.fullName}</h1>

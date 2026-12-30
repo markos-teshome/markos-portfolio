@@ -1,23 +1,24 @@
 import { ArrowLeft, ArrowRight, Award } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { Link, useParams } from 'react-router';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
-import { ImageGallery } from '@/components/common/ImageGallery';
 import { ProjectCard } from '@/components/common/ProjectCard';
 import { ProjectLinks } from '@/components/common/ProjectLinks';
-import { availableImages } from '@/components/common/project-images';
-import { ProjectMedia } from '@/components/common/ProjectMedia';
+import { ProjectStage } from '@/components/common/ProjectStage';
 import { ProjectVideo } from '@/components/common/ProjectVideo';
 import { ShareProject } from '@/components/common/ShareProject';
 import { TechList } from '@/components/common/TechList';
+import { Backdrop } from '@/components/ui/Backdrop';
 import { Badge } from '@/components/ui/Badge';
 import { BulletList } from '@/components/ui/BulletList';
 import { Container } from '@/components/ui/Container';
 import { usePortfolio } from '@/context/portfolio-context';
+import { useActiveSection } from '@/hooks/useActiveSection';
 import { useFormat } from '@/hooks/useFormat';
 import { useSeo } from '@/hooks/useSeo';
 import type { Project } from '@/types/content';
+import { cn } from '@/utils/cn';
 import { relatedProjects } from '@/utils/projects';
 import { projectMeta } from '@/utils/seo';
 import { NotFoundPage } from './NotFoundPage';
@@ -32,15 +33,12 @@ const Prose = ({ items }: { items: string[] }) => (
 
 /** The sections of a case study, in reading order. Sections without content are left out. */
 function useSections(project: Project): { id: string; title: string; body: ReactNode }[] {
-  const { t } = useTranslation();
-  const images = availableImages(project);
   const p = project;
   const all: [id: string, title: string, body: ReactNode][] = [
     ['overview', t('pages.project.overview'), p.overview && <Prose items={p.overview} />],
     ['problem', t('pages.project.problem'), p.problem && <Prose items={p.problem} />],
     ['objectives', t('pages.project.objectives'), p.objectives && <BulletList items={p.objectives} />],
     ['solution', t('pages.project.solution'), p.solution && <Prose items={p.solution} />],
-    ['screenshots', t('pages.project.screenshots'), images.length > 0 && <ImageGallery images={images} />],
     ['video', t('pages.project.video'), p.video && <ProjectVideo video={p.video} />],
     [
       'features',
@@ -85,7 +83,6 @@ function useSections(project: Project): { id: string; title: string; body: React
 }
 
 function CaseStudy({ project }: { project: Project }) {
-  const { t } = useTranslation();
   const { period } = useFormat();
   const { projects, categories, profile } = usePortfolio();
   useSeo(projectMeta(project, profile.fullName));
@@ -95,6 +92,7 @@ function CaseStudy({ project }: { project: Project }) {
   const next = projects[index + 1];
   const related = relatedProjects(projects, project);
   const sections = useSections(project);
+  const reading = useActiveSection(sections.map((section) => section.id), true);
   const facts = [
     [
       t('pages.project.category'),
@@ -106,68 +104,66 @@ function CaseStudy({ project }: { project: Project }) {
 
   return (
     <article>
-      <div aria-hidden className="read-progress" />
-      <div className="hero-light">
-        <Container className="pb-10 pt-6 md:pt-8">
+      <div className="page-top">
+        <Backdrop />
+        <Container className="pb-12 pt-6 md:pt-10">
           <Breadcrumbs
             items={[
               { label: t('nav.projects'), path: '/projects' },
               { label: project.shortTitle ?? project.title, path: `/projects/${project.slug}` },
             ]}
           />
-          <div className="mt-6 grid gap-10 md:mt-8 lg:grid-cols-2 lg:items-center lg:gap-14">
-            <header>
-              {project.status && (
-                <Badge tone={project.status === 'live' ? 'positive' : 'neutral'}>{t(`status.${project.status}`)}</Badge>
-              )}
-              <h1 className="mt-3 text-title">{project.title}</h1>
-              <p className="mt-4 text-lg text-muted">{project.summary}</p>
-              {project.achievement && (
-                <p className="mt-5 flex items-start gap-2.5 font-medium text-award">
-                  <Award aria-hidden className="mt-1 size-5 shrink-0" />
-                  {project.achievement}
-                </p>
-              )}
-              <div className="mt-6 flex flex-wrap gap-3">
-                <ProjectLinks project={project} />
-                <ShareProject project={project} />
-              </div>
-            </header>
-            <figure>
-              <ProjectMedia project={project} />
-              {availableImages(project).length === 0 && (
-                <figcaption className="mt-2 text-[0.9375rem] text-muted">{t('gallery.illustration')}</figcaption>
-              )}
-            </figure>
-          </div>
-          <dl className="mt-10 grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-[0.9375rem] text-muted">{label}</dt>
-                <dd className="mt-0.5 font-medium leading-snug">{value}</dd>
-              </div>
-            ))}
-            {project.technologies.length > 0 && (
-              <div>
-                <dt className="text-[0.9375rem] text-muted">{t('pages.project.technologies')}</dt>
-                <dd className="mt-1.5">
-                  <TechList items={project.technologies} />
-                </dd>
-              </div>
+          <header className="mt-6 max-w-4xl md:mt-10">
+            {project.status && (
+              <Badge tone={project.status === 'live' ? 'positive' : 'neutral'}>{t(`status.${project.status}`)}</Badge>
             )}
-          </dl>
+            <h1 className="mt-4 text-title">{project.title}</h1>
+            <p className="mt-5 max-w-3xl text-xl leading-relaxed text-muted">{project.summary}</p>
+            {project.achievement && (
+              <p className="mt-5 flex items-start gap-2.5 text-lg font-medium text-award">
+                <Award aria-hidden className="mt-1 size-5 shrink-0" />
+                {project.achievement}
+              </p>
+            )}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ProjectLinks project={project} />
+              <ShareProject project={project} />
+            </div>
+          </header>
+          <div className="mt-12 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+            <ProjectStage project={project} />
+            <dl className="grid content-start gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
+              {facts.map(([label, value]) => (
+                <div key={label} className="border-t border-line pt-4">
+                  <dt className="font-mono text-sm text-muted">{label}</dt>
+                  <dd className="mt-1 font-medium leading-snug">{value}</dd>
+                </div>
+              ))}
+              {project.technologies.length > 0 && (
+                <div className="border-t border-line pt-4">
+                  <dt className="font-mono text-sm text-muted">{t('pages.project.technologies')}</dt>
+                  <dd className="mt-2">
+                    <TechList items={project.technologies} />
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
         </Container>
       </div>
 
       <Container className="grid gap-x-14 pb-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <nav aria-label={t('pages.project.onThisPage')} className="sticky top-24 hidden self-start py-9 lg:block">
+        <nav aria-label={t('pages.project.onThisPage')} className="sticky top-24 hidden self-start py-10 lg:block">
           <p className="font-medium">{t('pages.project.onThisPage')}</p>
           <ul className="mt-2 border-l border-line">
             {sections.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
-                  className="-ml-px flex min-h-9 items-center border-l border-transparent pl-4 text-muted transition-colors hover:border-brand hover:text-ink"
+                  className={cn(
+                    '-ml-px flex min-h-9 items-center border-l pl-4 transition-colors duration-200 hover:text-ink',
+                    reading === section.id ? 'border-brand font-medium text-ink' : 'border-transparent text-muted',
+                  )}
                 >
                   {section.title}
                 </a>
@@ -177,7 +173,7 @@ function CaseStudy({ project }: { project: Project }) {
         </nav>
         <div className="divide-y divide-line">
           {sections.map((section) => (
-            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="py-9 text-lg [&>*]:max-w-3xl">
+            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="py-10 text-lg [&>*]:max-w-3xl">
               <h2 id={`${section.id}-title`} className="mb-4 text-2xl md:text-3xl">
                 {section.title}
               </h2>
@@ -188,12 +184,12 @@ function CaseStudy({ project }: { project: Project }) {
       </Container>
 
       {related.length > 0 && (
-        <section aria-labelledby="related-title" className="bg-bg-alt py-14 md:py-20">
+        <section aria-labelledby="related-title" className="border-y border-line bg-bg-alt py-16 md:py-24">
           <Container>
-            <h2 id="related-title" className="mb-7 text-heading">
+            <h2 id="related-title" className="mb-10 text-heading">
               {t('pages.project.related')}
             </h2>
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-x-10 gap-y-14 md:grid-cols-2">
               {related.map((item) => (
                 <ProjectCard key={item.slug} project={item} />
               ))}
@@ -207,7 +203,7 @@ function CaseStudy({ project }: { project: Project }) {
           {previous ? (
             <Link to={`/projects/${previous.slug}`} className="group flex flex-col items-start gap-1">
               <span className="flex items-center gap-2 text-muted">
-                <ArrowLeft aria-hidden className="size-4" /> {t('pages.project.previous')}
+                <ArrowLeft aria-hidden className="size-4 transition-transform duration-200 group-hover:-translate-x-1" /> {t('pages.project.previous')}
               </span>
               <span className="font-display text-lg font-semibold leading-snug group-hover:text-brand-text md:text-xl">
                 {previous.shortTitle ?? previous.title}
@@ -219,7 +215,7 @@ function CaseStudy({ project }: { project: Project }) {
           {next && (
             <Link to={`/projects/${next.slug}`} className="group flex flex-col items-end gap-1 text-right">
               <span className="flex items-center gap-2 text-muted">
-                {t('pages.project.next')} <ArrowRight aria-hidden className="size-4" />
+                {t('pages.project.next')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
               </span>
               <span className="font-display text-lg font-semibold leading-snug group-hover:text-brand-text md:text-xl">
                 {next.shortTitle ?? next.title}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import { usePortfolio } from '@/context/portfolio-context';
 import { useFormat } from '@/hooks/useFormat';
 import type { Certification } from '@/types/content';
@@ -7,7 +7,6 @@ import { FilterButtons } from './FilterButtons';
 import { ImageGallery } from './ImageGallery';
 
 function CertificateCard({ item }: { item: Certification }) {
-  const { t } = useTranslation();
   const { month } = useFormat();
   const facts = [
     item.issued && t('pages.learning.issued', { date: month(item.issued) }),
@@ -39,7 +38,6 @@ function CertificateCard({ item }: { item: Certification }) {
 
 /** Certificates with category filters. */
 export function CertificationGallery() {
-  const { t } = useTranslation();
   const { list } = useFormat();
   const { certifications, settings } = usePortfolio();
   const [category, setCategory] = useState('');

@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { source } from '../../frontend/src/data/index.ts';
-import { content as amharic } from '../../frontend/src/locales/am/content.ts';
+import { content as amharic } from './amharic/content.ts';
 
 const target = process.argv[2] ?? fileURLToPath(new URL('../var/export/content.json', import.meta.url));
 mkdirSync(dirname(target), { recursive: true });

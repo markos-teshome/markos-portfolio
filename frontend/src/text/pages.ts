@@ -2,12 +2,17 @@
 export const pages = {
   hero: {
     greeting: "Hello, I'm",
-    portraitAlt: 'Portrait of {{name}}, wearing a navy suit and white shirt',
+    portraitAlt: '{{name}} at a desk, typing on a laptop, with code on the monitor behind',
+    formalAlt: 'Portrait of {{name}}, wearing a navy suit and white shirt',
+    pause: 'Pause animation',
+    play: 'Play animation',
   },
   highlights: { title: 'Highlights' },
   about: {
-    title: 'About me',
-    more: 'My full story',
+    more: 'More about me',
+    stepsLabel: 'Career steps',
+    stepStudy: 'Started university',
+    stepGraduated: 'Graduated',
     pageTitle: 'About me',
     storyTitle: 'My story so far',
     ambitionTitle: 'What I am working towards',
@@ -28,7 +33,7 @@ export const pages = {
   },
   projects: {
     title: 'Selected projects',
-    intro: 'Four projects from university, internships and independent work.',
+    intro: 'A few projects, with the problem behind each and what I did.',
     pageTitle: 'Projects',
     pageIntro: 'Web, mobile, learning and AI projects, from university, internships and independent work.',
     listTitle: 'Project list',
@@ -54,7 +59,6 @@ export const pages = {
     category: 'Category',
     context: 'Context',
     period: 'Period',
-    status: 'Status',
     technologies: 'Technologies',
     overview: 'Overview',
     problem: 'The problem',
@@ -65,7 +69,6 @@ export const pages = {
     team: 'Team',
     responsibilities: 'My responsibilities',
     challenges: 'Challenges and solutions',
-    screenshots: 'Screenshots',
     video: 'Video',
     results: 'Results',
     lessons: 'Lessons learned',
@@ -111,8 +114,10 @@ export const pages = {
     hireText: 'I am based in Addis Ababa and have worked remotely with teams in the United States and Saudi Arabia.',
   },
   academic: {
-    title: 'Academic background and research',
+    title: 'Academic and leadership highlights',
     more: 'Academic profile',
+    cgpaShort: 'CGPA of 4.00',
+    exitExamLong: 'National Exit Examination',
     pageTitle: 'Academic profile',
     pageIntro:
       "A software engineering graduate preparing for a master's degree, with an interest in applied AI, intelligent transportation and accessible technology.",
@@ -139,12 +144,10 @@ export const pages = {
     caseStudy: 'Case study',
   },
   recognition: {
-    title: 'Awards and leadership',
     awards: 'Awards',
     leadership: 'Leadership',
-    more: 'What each role involved',
-    viewImage: 'View photo',
-    viewCertificate: 'View certificate',
+    more: 'All leadership roles',
+    moreAwards: 'All awards',
   },
   leadership: {
     title: 'Leadership and community',
@@ -180,10 +183,9 @@ export const pages = {
     deliverables: 'Typical deliverables',
   },
   contact: {
-    title: "Let's talk about what you are building",
-    intro: 'Hiring, a freelance project, research or simply an introduction: write to me and I will reply by email.',
-    pageTitle: 'Contact',
-    pageIntro: 'Tell me what you have in mind. Choose the kind of inquiry and the form does the rest.',
+    title: "Let's build something meaningful.",
+    intro:
+      "I'm open to software engineering opportunities, freelance projects, research collaborations and conversations about technology.",
     formTitle: 'Write a message',
     directTitle: 'Direct contact',
     writeMessage: 'Write a message',

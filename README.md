@@ -13,20 +13,20 @@ frontend/              React application
   vite-plugins/        Build steps: published content, asset detection, per-route HTML, robots.txt, sitemap
   src/
     data/              All site content, typed, including unpublished drafts
-    locales/           English and Amharic interface text, and Amharic content
+    text/              Interface text
     types/             Content types, which the API follows
     services/          Loading and preparing content, API client, contact form
     components/        art, common, layout and ui components
     sections/          Homepage sections
     pages/             One file per route
-    context/           Theme, language and content providers
+    context/           Theme and content providers
     styles/            Design tokens and global styles
 backend/               Django API, contact inbox and private dashboard
 ```
 
 ## Stack
 
-React, TypeScript, Vite, Tailwind CSS, Motion, React Router, i18next, React Hook Form,
+React, TypeScript, Vite, Tailwind CSS, Motion, React Router, React Hook Form,
 Zod and Axios.
 Tests use Vitest, React Testing Library and Playwright.
 
@@ -60,14 +60,13 @@ Edit the files in `frontend/src/data`. Optional fields, such as a project's `lin
 - `order` sets the display order.
 - `visible: false` hides one project link. Only `https://` links are published.
 
-Amharic text is in `frontend/src/locales/am`. Anything without a translation is shown in English.
-
 The resume pages can be printed or saved as PDF from the browser. These files are picked up
 automatically when they exist, and a fallback is shown until then:
 
 | File | Used for |
 | --- | --- |
-| `frontend/public/images/profile.webp` | Portrait in the hero and on the About page (present) |
+| `frontend/public/images/profile.webp` | Formal portrait on the About page (present) |
+| `frontend/public/images/markos-engineer.webp` | Homepage photo, unless one is chosen in the dashboard (present) |
 | `frontend/public/documents/Markos_Teshome_CV.pdf` | Download button on `/resume` |
 | `frontend/public/documents/Markos_Academic_CV.pdf` | Download button on `/academic-cv` |
 

@@ -1,13 +1,12 @@
 import { Play } from 'lucide-react';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { t } from '@/text';
 import type { ProjectVideo as Video } from '@/types/content';
 import { hasAsset } from '@/utils/assets';
 import { youtubeId } from '@/utils/video';
 
 /** A demonstration video. YouTube is contacted only after the visitor presses play. */
 export function ProjectVideo({ video }: { video: Video }) {
-  const { t } = useTranslation();
   const [playing, setPlaying] = useState(false);
   const id = youtubeId(video.url);
   const frame = 'aspect-video w-full rounded-2xl border border-line bg-black';
@@ -30,10 +29,10 @@ export function ProjectVideo({ video }: { video: Video }) {
     <button
       type="button"
       onClick={() => setPlaying(true)}
-      className="group grid aspect-video w-full place-items-center rounded-2xl bg-linear-to-br from-(--panel-from) to-(--panel-to) text-white"
+      className="group grid aspect-video w-full place-items-center rounded-2xl bg-(--panel) text-white"
     >
       <span className="flex flex-col items-center gap-4 px-6 text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-white text-(--on-panel)">
+        <span className="grid size-16 place-items-center rounded-full bg-white text-(--on-panel) transition-transform duration-200 group-hover:scale-105">
           <Play aria-hidden className="ml-1 size-7" />
         </span>
         <span className="font-medium">{t('gallery.play', { title: video.title })}</span>

@@ -45,8 +45,19 @@ def translatable(*names):
     return decorate
 
 
+def same_newlines(text: str) -> str:
+    """Browsers send Windows line ends. Without this, saving a form unchanged would change the text."""
+    return text.replace("\r\n", "\n")
+
+
 def fingerprint(text: str) -> str:
-    return hashlib.sha256(text.strip().encode()).hexdigest()[:16]
+    return hashlib.sha256(same_newlines(text).strip().encode()).hexdigest()[:16]
+
+
+def _is_for(checked: str | None, english: str) -> bool:
+    """Whether a remembered fingerprint belongs to this text. Older ones may include Windows line ends."""
+    windows = same_newlines(english).strip().replace("\n", "\r\n")
+    return checked in (fingerprint(english), hashlib.sha256(windows.encode()).hexdigest()[:16])
 
 
 class Translatable(models.Model):
@@ -59,8 +70,12 @@ class Translatable(models.Model):
         abstract = True
 
     def save(self, *args, **kwargs):
-        if self.translated and kwargs.get("update_fields") is None:
-            self._note_amharic_edits()
+        if kwargs.get("update_fields") is None:
+            for field in self._meta.concrete_fields:
+                if isinstance(field, models.TextField) and isinstance(value := getattr(self, field.name), str):
+                    setattr(self, field.name, same_newlines(value))
+            if self.translated:
+                self._note_amharic_edits()
         super().save(*args, **kwargs)
 
     def _note_amharic_edits(self):
@@ -68,7 +83,7 @@ class Translatable(models.Model):
         old = type(self)._base_manager.filter(pk=self.pk).values(*columns).first() if self.pk else None
         for name in self.translated:
             amharic = getattr(self, f"{name}_am")
-            if amharic == (old[f"{name}_am"] if old else ""):
+            if amharic == (same_newlines(old[f"{name}_am"]) if old else ""):
                 continue
             if amharic:
                 self.amharic_checked[name] = fingerprint(getattr(self, name))
@@ -81,7 +96,7 @@ class Translatable(models.Model):
         for name in self.translated:
             english = getattr(self, name)
             amharic = getattr(self, f"{name}_am")
-            checked = self.amharic_checked.get(name) == fingerprint(english)
+            checked = _is_for(self.amharic_checked.get(name), english)
             if not english.strip():
                 continue
             if not amharic.strip():
@@ -93,9 +108,12 @@ class Translatable(models.Model):
                 outdated.append(name)
         return {"missing": missing, "outdated": outdated}
 
-    def accept_amharic(self):
+    def accept_amharic(self, names=None):
         """The owner has looked: Amharic is right as it is, and empty fields may stay English."""
-        self.amharic_checked = {name: fingerprint(getattr(self, name)) for name in self.translated}
+        names = self.translated if names is None else names
+        if not names:
+            return
+        self.amharic_checked = {**self.amharic_checked, **{name: fingerprint(getattr(self, name)) for name in names}}
         type(self)._base_manager.filter(pk=self.pk).update(amharic_checked=self.amharic_checked)
 
     def tr(self, name: str, language: str) -> str:

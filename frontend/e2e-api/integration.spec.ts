@@ -27,9 +27,11 @@ async function choose(page: Page, field: string, name: string) {
 }
 
 const save = async (page: Page, name = 'Save and continue editing') => {
-  await page.getByRole('button', { name }).first().click();
-  await expect(page.locator('.messagelist .success')).toBeVisible();
+  await page.getByRole('button', { name }).first().click({ timeout: 40_000 }); // Saving pictures resizes them.
+  await expect(page.locator('.messagelist .success').first()).toBeVisible();
 };
+
+const openTab = (page: Page, name: string) => page.getByRole('tab', { name }).click();
 
 test.describe.configure({ mode: 'serial' });
 
@@ -63,6 +65,7 @@ test('a new project stays private until it is published', async ({ page }) => {
   await admin.locator('#id_summary').fill('An app that shows bus stops.');
   await admin.getByRole('button', { name: 'Add another Category' }).click();
   await choose(admin, 'category', 'Mobile Applications');
+  await openTab(admin, 'Technologies');
   await admin.getByRole('button', { name: 'Add another Technology' }).click();
   await choose(admin, 'technology', 'Flutter');
   const links = [
@@ -70,12 +73,14 @@ test('a new project stays private until it is published', async ({ page }) => {
     ['frontend-repo', 'https://github.com/example/bus-frontend', true],
     ['backend-repo', 'https://github.com/example/bus-backend', false],
   ] as const;
+  await openTab(admin, 'Project links');
   for (const [index, [type, url, visible]] of links.entries()) {
     await admin.getByRole('button', { name: 'Add another Link' }).click();
     await admin.locator(`#id_links-${index}-type`).selectOption(type);
     await admin.locator(`#id_links-${index}-url`).fill(url);
     if (visible) await admin.locator(`#id_links-${index}-visible`).check();
   }
+  await openTab(admin, 'Images and videos');
   await admin.getByRole('button', { name: 'Add another Project screenshot' }).click();
   await admin.locator('#id_images-0-image').setInputFiles('public/og-image.png');
   await admin.locator('#id_images-0-alt').fill(ALT);
@@ -96,10 +101,10 @@ test('a new project stays private until it is published', async ({ page }) => {
   await admin.screenshot({ path: `${DATA}/shot-preview.png`, fullPage: true });
 });
 
-test('publishing shows it on the site, without the hidden link, in both languages', async ({ page }) => {
+test('publishing shows it on the site, without the hidden link', async ({ page }) => {
   await admin.goto(editUrl);
-  await admin.locator('#id_published').check();
-  await save(admin);
+  await save(admin, 'Publish');
+  await expect(admin.getByText('“Bus Finder” is published.')).toBeVisible();
   await page.goto('/projects/bus-finder');
   await expect(page.getByRole('heading', { level: 1, name: 'Bus Finder' })).toBeVisible();
   await expect(page.locator('a[href="https://example.com/bus"]').first()).toBeVisible();
@@ -110,23 +115,16 @@ test('publishing shows it on the site, without the hidden link, in both language
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   imageUrl = (await image.getAttribute('src'))!;
   expect(imageUrl).toMatch(/^http:\/\/127\.0\.0\.1:8010\/media\/[0-9a-f]{32}\/\d+\.webp$/);
-
-  await page.getByRole('button', { name: 'አማ, አማርኛ' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'am');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bus Finder'); // Not translated yet, so English.
 });
 
-test('edits, translations and a new order show after a refresh', async ({ page }) => {
+test('edits and a new order show after a refresh', async ({ page }) => {
   await page.goto('/projects/bus-finder');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bus Finder');
   await admin.goto(editUrl);
   await admin.locator('#id_title').fill('Bus Finder Two');
-  await admin.locator('#id_title_am').fill('የአውቶቡስ ፈላጊ');
   await save(admin);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bus Finder Two');
-  await page.getByRole('button', { name: 'አማ, አማርኛ' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('የአውቶቡስ ፈላጊ');
 
   expect((await slugs(page)).at(-1)).toBe('bus-finder');
   await admin.goto(`${ADMIN}/content/project/`);
@@ -166,15 +164,19 @@ test('a current job appears first, with its achievement and project', async ({ p
   await admin.locator('#id_role').fill('Backend Engineer');
   await admin.locator('#id_organisation').fill('Example PLC');
   await admin.locator('#id_start').fill('2026-11');
+  await admin.locator('#id_end').fill('2026-12');
+  await admin.getByLabel('I currently work here').check();
+  await expect(admin.locator('#id_end')).toHaveValue('');
+  await openTab(admin, 'Work and achievements');
   await admin.locator('#id_summary').fill('Works on APIs.');
-  await admin.locator('#id_published').check();
   await admin.getByRole('button', { name: 'Add another Achievement' }).click();
   await admin.locator('#id_achievements-0-text').fill('Built the booking API');
   await admin.locator('#id_achievements-0-highlight').check();
+  await openTab(admin, 'Technologies and projects');
   await admin.getByRole('button', { name: 'Add another Related project' }).click();
   await choose(admin, 'project', 'Nilewing');
-  await save(admin);
-  await expect(admin.getByText('shown as a current job')).toBeVisible();
+  await save(admin, 'Publish');
+  await expect(admin.locator('.messagelist').getByText('shown as a current job')).toBeVisible();
 
   const jobs = await (await page.request.get(`${DJANGO}/api/v1/experience/?lang=am`)).json();
   expect(jobs[0]).toMatchObject({
@@ -184,6 +186,65 @@ test('a current job appears first, with its achievement and project', async ({ p
   await page.goto('/experience');
   await expect(page.getByText('Backend Engineer').first()).toBeVisible();
   await expect(page.getByText('Built the booking API').first()).toBeVisible();
+});
+
+test('several screenshots at once, and any of them can be the cover', async ({ page }) => {
+  const project = (await (await page.request.get(`${DJANGO}/api/v1/projects/`)).json()).find((p: { slug: string }) => p.slug === 'nilewing');
+  expect(project.images ?? []).toEqual([]);
+  await admin.goto(`${ADMIN}/content/project/`);
+  await admin.getByRole('link', { name: 'Nilewing' }).click();
+  await openTab(admin, 'Images and videos');
+  await admin.getByLabel('Add several pictures at once').setInputFiles(['public/og-image.png', 'public/og-image.png']);
+  await expect(admin.getByAltText('The picture you chose')).toHaveCount(2);
+  await expect(admin.getByAltText('The picture you chose').first()).toHaveJSProperty('naturalWidth', 1200);
+  for (const [index, alt] of ['First page of the shop', 'Second page of the shop'].entries()) {
+    await admin.locator(`#id_images-${index}-alt`).fill(alt);
+    await admin.locator(`#id_images-${index}-published`).check();
+  }
+  await save(admin);
+  // Saving comes back to the same tab.
+  await expect(admin.getByRole('tab', { name: 'Images and videos' })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/projects');
+  await expect(page.getByRole('img', { name: 'First page of the shop' })).toBeVisible();
+
+  await admin.getByRole('button', { name: 'Use as cover' }).click();
+  await expect(admin.locator('.is-cover')).toContainText('Second page of the shop');
+  await admin.locator('.is-cover select').selectOption('mobile');
+  await save(admin);
+  await page.reload();
+  await expect(page.getByRole('img', { name: 'Second page of the shop' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'First page of the shop' })).toHaveCount(0);
+});
+
+test('a mistake in a hidden tab opens that tab', async () => {
+  await admin.goto(`${ADMIN}/content/project/`);
+  await admin.getByRole('link', { name: 'Nilewing' }).click();
+  await openTab(admin, 'Project links');
+  await admin.getByRole('button', { name: 'Add another Link' }).click();
+  const url = admin.locator('#links-group input[id$="-url"]:visible').last();
+  await url.fill('github.com/example');
+  await url.blur();
+  await expect(admin.getByText('Use a full address that starts with https://')).toBeVisible();
+  await openTab(admin, 'Basic information');
+  await admin.getByRole('button', { name: 'Save and continue editing' }).first().click();
+  await expect(admin.getByRole('tab', { name: /Project links/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(admin.getByText('Use a full public address').first()).toBeVisible();
+});
+
+test('a certificate with a picture stays private until both are published', async ({ page }) => {
+  await admin.goto(`${ADMIN}/library/?kind=picture`);
+  await admin.getByLabel('Pictures', { exact: true }).setInputFiles('public/og-image.png');
+  await admin.getByRole('button', { name: 'Upload', exact: true }).click();
+  await expect(admin.getByText('1 uploaded as private draft(s).')).toBeVisible();
+  await admin.goto(`${ADMIN}/content/certification/add/`);
+  await admin.locator('#id_name').pressSequentially('Test Course');
+  await admin.locator('#id_issuer').fill('Example School');
+  await admin.locator('#id_category').selectOption('ai');
+  await choose(admin, 'image', 'og-image');
+  await save(admin, 'Publish');
+  await expect(admin.locator('.picked')).toContainText('Private draft');
+  const list = (await (await page.request.get(`${DJANGO}/api/v1/certifications/`)).json()) as { name: string }[];
+  expect(list.find((c) => c.name === 'Test Course')).not.toHaveProperty('image');
 });
 
 async function fillContact(page: Page, message: string) {
@@ -220,6 +281,9 @@ test('a message is stored even when the notification email fails, and only staff
   await expect(admin.locator('#result_list tbody tr')).toHaveCount(1);
   await admin.getByRole('link', { name: 'Booking app' }).click();
   await expect(admin.getByText('I would like to talk about a booking app.')).toBeVisible();
+  await expect(admin.getByRole('link', { name: 'Write a reply' })).toHaveAttribute('href', /^mailto:ada@example\.com\?subject=Re/);
+  await admin.getByRole('button', { name: 'Mark as replied' }).click();
+  await expect(admin.getByText('Marked as replied.')).toBeVisible();
   await admin.screenshot({ path: `${DATA}/shot-message.png`, fullPage: true });
   for (const url of [admin.url(), `${ADMIN}/inbox/contactmessage/`])
     expect((await page.request.get(url, { maxRedirects: 0 })).status()).toBe(302);
@@ -248,7 +312,7 @@ test('every page works with the API, and a failed load can be retried', async ({
     await expect(page.locator('h1'), path).toBeVisible();
   }
   await page.goto('/');
-  await expect(page.getByRole('img', { name: /navy suit/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /typing on a laptop/ })).toBeVisible();
   expect(problems).toEqual([]);
 
   await page.route('**/api/v1/**', (route) => route.abort());
@@ -263,11 +327,54 @@ test('every page works with the API, and a failed load can be retried', async ({
   expect(html).toContain('<title>Nilewing | Markos Teshome Shiferaw</title>');
 });
 
-test('dashboard pages have no serious accessibility problems', async () => {
-  for (const path of ['/', '/translations/', '/content/project/', '/content/websitesettings/1/change/']) {
-    await admin.goto(`${ADMIN}${path}`);
-    const { violations } = await new AxeBuilder({ page: admin }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    const serious = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-    expect(serious.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+const PAGES = [
+  '/', '/activity/', '/all-content/', '/library/', '/content/project/',
+  '/content/project/1/change/', '/content/experience/1/change/', '/content/certification/add/', '/inbox/contactmessage/',
+  '/content/websitesettings/1/change/',
+];
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`dashboard pages have no serious accessibility problems, ${theme}`, async () => {
+    test.slow();
+    await admin.emulateMedia({ colorScheme: theme });
+    for (const path of PAGES) {
+      await admin.goto(`${ADMIN}${path}`);
+      const { violations } = await new AxeBuilder({ page: admin }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      const serious = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+      expect.soft(serious.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+    }
+  });
+}
+
+test('the dashboard fits a phone, a laptop and a wide screen', async () => {
+  for (const [width, height] of [[320, 640], [390, 844], [1366, 768], [1920, 1080]]) {
+    await admin.setViewportSize({ width, height });
+    for (const path of PAGES) {
+      await admin.goto(`${ADMIN}${path}`);
+      const extra = await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect.soft(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
+    }
   }
+  await admin.setViewportSize({ width: 390, height: 844 });
+  await admin.goto(`${ADMIN}/`);
+  const menu = admin.getByRole('button', { name: 'Menu' });
+  const projects = admin.getByRole('navigation', { name: 'Dashboard' }).getByRole('link', { name: 'All Projects' });
+  await expect(projects).toBeHidden();
+  await menu.click();
+  await expect(projects).toBeVisible();
+  await admin.keyboard.press('Escape');
+  await expect(projects).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await admin.setViewportSize({ width: 1366, height: 768 });
+  await expect(projects).toBeVisible();
+  await admin.getByLabel('Find a page in the menu').fill('resume');
+  await expect(admin.getByRole('link', { name: 'Resumes' })).toBeVisible();
+  await expect(projects).toBeHidden();
+  await admin.getByLabel('Find a page in the menu').fill('');
+  await menu.click();
+  await admin.reload();
+  await expect(projects).toBeHidden(); // Closed stays closed.
+  await menu.click();
+  await expect(projects).toBeVisible();
 });

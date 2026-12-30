@@ -47,7 +47,7 @@ export function NavMenu({ id, label, buttonClassName, children }: Props) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
-        className={cn('flex items-center gap-1.5 text-[0.9375rem] transition-colors', buttonClassName)}
+        className={cn('flex items-center gap-1.5 text-[0.9375rem] transition-colors duration-200', buttonClassName)}
       >
         {label}
         <ChevronDown aria-hidden className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} />
@@ -56,7 +56,7 @@ export function NavMenu({ id, label, buttonClassName, children }: Props) {
         id={id}
         hidden={!open}
         onClick={(event) => (event.target as HTMLElement).closest('a') && setOpen(false)}
-        className="drop-in absolute right-0 top-full mt-2 w-72 rounded-2xl border border-line bg-surface p-2 shadow-lift"
+        className="drop-in absolute right-0 top-full mt-2 w-72 rounded-2xl border border-line bg-raised p-2 shadow-lift"
       >
         {children}
       </ul>

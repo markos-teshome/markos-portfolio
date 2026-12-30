@@ -11,7 +11,7 @@ declare module 'virtual:public-assets' {
   export default files;
 }
 
-declare module 'virtual:portfolio-content/*' {
+declare module 'virtual:portfolio-content' {
   import type { PortfolioContent } from '@/types/content';
   /** Null when the build uses the API. */
   const content: PortfolioContent | null;
