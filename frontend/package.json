@@ -20,9 +20,9 @@
     "test:api": "playwright test --config playwright.api.config.ts"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
-    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.1",
     "@hookform/resolvers": "^7.0.38",
     "axios": "^1.23.0",
     "clsx": "^2.1.1",

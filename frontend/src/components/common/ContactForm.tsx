@@ -107,11 +107,11 @@ export function ContactForm({ recipient, defaults, retentionDays }: Props) {
         aria-describedby={inquiryError ? 'inquiryType-error' : undefined}
       >
         <legend className="mb-2 font-medium">{t('forms.contact.inquiryType')}</legend>
-        <div className="grid gap-2.5 min-[420px]:grid-cols-2 md:grid-cols-3">
+        <div className="grid gap-2.5 min-[420px]:grid-cols-2">
           {inquiryTypes.map((type) => (
             <label
               key={type}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] border border-line-strong/70 bg-surface px-3.5 py-2 text-[0.9375rem] font-medium leading-snug transition-colors hover:border-ink has-checked:border-brand has-checked:bg-brand-faint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] border border-line-strong/50 px-3.5 py-2 text-[0.9375rem] font-medium leading-snug transition-colors hover:border-ink has-checked:border-brand has-checked:bg-brand-faint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
             >
               <input
                 {...register('inquiryType')}
@@ -156,7 +156,7 @@ export function ContactForm({ recipient, defaults, retentionDays }: Props) {
         {!useApi && <p className="mt-3 text-[0.9375rem] text-muted">{t('forms.contact.draftNote')}</p>}
         <div role="status">
           {outcome?.status === 'sent' && (
-            <p className="mt-5 rounded-[10px] border border-positive/40 p-4">{t('forms.contact.sent')}</p>
+            <p className="fade-in mt-5 rounded-xl border border-positive/50 bg-positive/8 p-4 font-medium">{t('forms.contact.sent')}</p>
           )}
           {outcome?.status === 'draft' && (
             <div className="mt-5 rounded-[10px] border border-line-strong/60 bg-surface p-4">

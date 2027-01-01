@@ -15,8 +15,11 @@ export function ResumePage() {
       <ResumeSection title="Technical skills">
         <dl className="space-y-1">
           {technologyGroups.map((group) => (
-            <div key={group.id} className="sm:grid sm:grid-cols-[11rem_1fr] sm:gap-4 print:grid print:grid-cols-[9rem_1fr]">
-              <dt className="font-semibold">{group.id === 'ai' ? 'AI (exploring)' : group.name}</dt>
+            <div key={group.id} className="sm:grid sm:grid-cols-[13rem_1fr] sm:gap-4 print:grid print:grid-cols-[11rem_1fr]">
+              <dt className="font-semibold">
+                {group.name}
+                {technologies.filter((item) => item.group === group.id).every((item) => item.exploring) && ' (exploring)'}
+              </dt>
               <dd>{technologies
                   .filter((item) => item.group === group.id)
                   .map((item) => item.name)

@@ -1,4 +1,3 @@
-import { FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/common/Logo';
@@ -26,27 +25,22 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        'site-header sticky top-0 z-40 border-b transition-colors duration-300',
-        scrolled ? 'border-line bg-bg/80 backdrop-blur-lg backdrop-saturate-150' : 'border-transparent bg-transparent',
+        'drop-in site-header sticky top-0 z-40 border-b transition-colors duration-300',
+        scrolled ? 'border-line bg-bg/80 backdrop-blur-xl' : 'border-transparent bg-transparent',
       )}
     >
-      <Container className="flex h-[4.25rem] items-center justify-between gap-3">
-        <Link to="/" aria-label={t('nav.homeLabel', { name: profile.fullName })} className="shrink-0 py-2">
+      <Container className="flex h-[4.5rem] items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <Link to="/" aria-label={t('nav.homeLabel', { name: profile.fullName })} className="shrink-0 justify-self-start py-2">
           <Logo draw className="h-7" />
         </Link>
         <NavLinks />
-        <div className="flex items-center gap-1">
-          <CommandPalette />
+        <div className="flex items-center gap-1 justify-self-end">
           <ThemeToggle />
           <div className="ml-2 hidden lg:block">
             <NavMenu
               id="resume-menu"
-              label={
-                <>
-                  <FileText aria-hidden className="size-[1.125rem]" /> {t('nav.resume')}
-                </>
-              }
-              buttonClassName="min-h-10 whitespace-nowrap rounded-[10px] border border-line-strong/60 bg-surface/70 px-3.5 font-medium hover:border-brand hover:text-brand-text"
+              label={t('nav.resume')}
+              buttonClassName="min-h-10 whitespace-nowrap rounded-xl border border-line-strong/50 px-4 font-medium hover:border-brand hover:text-brand-text"
             >
               {resumes.map((resume) => (
                 <li key={resume.id}>
@@ -61,7 +55,8 @@ export function Navbar() {
           <MobileMenu />
         </div>
       </Container>
-      {scrolled && <div aria-hidden className="read-progress" />}
+      <span aria-hidden className="read-progress" />
+      <CommandPalette />
     </header>
   );
 }

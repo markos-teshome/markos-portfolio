@@ -1,82 +1,50 @@
-import { ArrowRight, Award } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link, useViewTransitionState } from 'react-router';
-import { Badge } from '@/components/ui/Badge';
 import { usePortfolio } from '@/context/portfolio-context';
 import { t } from '@/text';
 import type { Project } from '@/types/content';
 import { cn } from '@/utils/cn';
-import { availableImages } from './project-images';
-import { PictureSwitch } from './PictureSwitch';
-import { ProjectQuickLinks } from './ProjectLinks';
+import { ProjectQuickLink } from './ProjectLinks';
 import { ProjectMedia } from './ProjectMedia';
 import { TechList } from './TechList';
 
 interface Props {
   project: Project;
-  /** `feature`: large picture beside the story. `row`: smaller picture beside the text. */
-  layout?: 'stacked' | 'feature' | 'row';
+  /** `row`: a small picture beside the text, from tablets up. */
+  layout?: 'stacked' | 'row';
   headingLevel?: 'h2' | 'h3';
   mediaClassName?: string;
 }
 
-/** A project with its picture. The title link covers the whole card; the links inside stay separate. */
+/** A project with its picture. The title link covers the whole card; the public link stays separate. */
 export function ProjectCard({ project, layout = 'stacked', headingLevel: Heading = 'h3', mediaClassName }: Props) {
   const { categories } = usePortfolio();
-  const [picture, setPicture] = useState(0);
   const path = `/projects/${project.slug}`;
   // The picture grows into the one on the project page, where the browser supports it.
   const moving = useViewTransitionState(path);
-  const feature = layout === 'feature';
-  const beside = layout !== 'stacked';
-  const caseStudy = Boolean(project.problem ?? project.solution ?? project.challenges);
-  const names = project.categories.map((id) => categories.find((item) => item.id === id)?.name).filter(Boolean);
+  const row = layout === 'row';
+  const category = categories.find((item) => item.id === project.categories[0])?.name;
   return (
-    <article
-      className={cn(
-        'group relative flex h-full flex-col gap-5',
-        beside && 'lg:grid lg:items-center lg:gap-12',
-        feature && 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]',
-        layout === 'row' && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]',
-      )}
-    >
-      <ProjectMedia
-        project={project}
-        index={picture}
-        style={moving ? { viewTransitionName: `picture-${project.slug}` } : undefined}
-        className={cn(
-          'border border-line shadow-card transition-shadow duration-300 group-hover:shadow-lift',
-          mediaClassName,
-        )}
-      />
-      <div className="flex flex-1 flex-col">
-        <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[0.9375rem] text-muted">
-          <p>{names.slice(0, beside ? 2 : 1).join(t('comma'))}</p>
-          {project.status && (
-            <Badge tone={project.status === 'live' ? 'positive' : 'neutral'}>{t(`status.${project.status}`)}</Badge>
-          )}
-        </div>
-        <Heading className={cn('mt-2 tracking-tight', feature ? 'text-[clamp(1.625rem,1.2rem+1.5vw,2.375rem)] leading-[1.12]' : 'text-2xl leading-tight')}>
+    <article className={cn('group relative flex flex-col gap-5', row && 'sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:items-center sm:gap-7')}>
+      <ProjectMedia project={project} className={mediaClassName} style={moving ? { viewTransitionName: `picture-${project.slug}` } : undefined} />
+      <div>
+        <p className="text-[0.9375rem] text-muted">
+          {[category, project.status && t(`status.${project.status}`)].filter(Boolean).join(' · ')}
+        </p>
+        <Heading className={cn('mt-1.5 flex items-start justify-between gap-4 leading-snug tracking-[-0.025em]', row ? 'text-xl' : 'text-2xl')}>
           <Link to={path} viewTransition className="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-brand-text">
             {project.title}
           </Link>
-        </Heading>
-        <p className={cn('mt-3 text-muted', feature && 'text-lg')}>{project.summary}</p>
-        {project.achievement && (
-          <p className="mt-4 flex items-start gap-2 text-[0.9375rem] font-medium text-award">
-            <Award aria-hidden className="mt-0.5 size-[1.125rem] shrink-0" />
-            {project.achievement}
-          </p>
-        )}
-        <TechList items={project.technologies} limit={feature ? 7 : 4} className="mt-5" />
-        {feature && <PictureSwitch images={availableImages(project)} value={picture} onChange={setPicture} className="mt-6" />}
-        <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-1 pt-4', !beside && 'mt-auto')}>
-          <span aria-hidden className="inline-flex min-h-11 items-center gap-2 font-medium text-brand-text">
-            {t(caseStudy ? 'actions.viewCaseStudy' : 'actions.viewProject')}
-            <ArrowRight className="size-[1.125rem] transition-transform duration-200 group-hover:translate-x-1" />
+          <span
+            aria-hidden
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors duration-200 group-hover:border-transparent group-hover:bg-brand-solid group-hover:text-on-brand"
+          >
+            <ArrowUpRight className="size-[1.125rem]" />
           </span>
-          <ProjectQuickLinks project={project} />
-        </div>
+        </Heading>
+        <p className={cn('mt-2 max-w-[36rem] text-muted', row && 'text-base')}>{project.summary}</p>
+        <TechList items={project.technologies} limit={4} className="mt-3.5" />
+        <ProjectQuickLink project={project} />
       </div>
     </article>
   );

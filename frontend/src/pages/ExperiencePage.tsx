@@ -1,21 +1,14 @@
 import { FileText } from 'lucide-react';
-import { t } from '@/text';
+import { CareerTimeline } from '@/components/common/CareerTimeline';
 import { ExperienceChart } from '@/components/common/ExperienceChart';
-import { ExperienceList } from '@/components/common/ExperienceList';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { usePortfolio } from '@/context/portfolio-context';
 import { usePageSeo } from '@/hooks/useSeo';
+import { t } from '@/text';
 
 export function ExperiencePage() {
   usePageSeo('experience');
-  const { experience } = usePortfolio();
-  const groups = [
-    { id: 'software', title: t('pages.experience.software'), roles: experience.filter((role) => !role.nonTechnical) },
-    { id: 'other', title: t('pages.experience.other'), roles: experience.filter((role) => role.nonTechnical) },
-  ].filter((group) => group.roles.length > 0);
-
   return (
     <>
       <PageHeader
@@ -23,34 +16,29 @@ export function ExperiencePage() {
         intro={t('pages.experience.pageIntro')}
         path="/experience"
         label={t('nav.experience')}
-      />
-      <Container className="pb-16 md:pb-24">
+        light="left"
+      >
         <ExperienceChart />
-        {groups.map((group) => (
-          <section
-            key={group.id}
-            aria-labelledby={`${group.id}-title`}
-            className="py-14 md:py-20"
-          >
-            <h2 id={`${group.id}-title`} className="mb-10 text-heading">
-              {group.title}
+      </PageHeader>
+      <Container className="pb-20 pt-6 md:pb-28 md:pt-12">
+        <CareerTimeline />
+      </Container>
+      <section aria-labelledby="hire-title" className="border-t border-line bg-bg-alt py-16 md:py-20">
+        <Container className="flex flex-wrap items-end justify-between gap-x-16 gap-y-8">
+          <div className="max-w-2xl">
+            <h2 id="hire-title" className="text-heading">
+              {t('pages.experience.hireTitle')}
             </h2>
-            <ExperienceList roles={group.roles} />
-          </section>
-        ))}
-        <section aria-labelledby="hire-title" className="border-t border-line pt-14 md:pt-20">
-          <h2 id="hire-title" className="text-heading">
-            {t('pages.experience.hireTitle')}
-          </h2>
-          <p className="mt-3 max-w-2xl text-lg text-muted">{t('pages.experience.hireText')}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+            <p className="mt-4 text-lg text-muted">{t('pages.experience.hireText')}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
             <ButtonLink to="/contact?type=employment#contact-form">{t('actions.getInTouch')}</ButtonLink>
             <ButtonLink to="/resume" variant="secondary">
               <FileText aria-hidden /> {t('actions.engineeringResume')}
             </ButtonLink>
           </div>
-        </section>
-      </Container>
+        </Container>
+      </section>
     </>
   );
 }

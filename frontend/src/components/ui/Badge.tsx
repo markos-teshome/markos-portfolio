@@ -4,7 +4,6 @@ import { cn } from '@/utils/cn';
 const tones = {
   neutral: 'border-line text-muted',
   positive: 'border-positive/35 text-positive',
-  award: 'border-award/40 bg-award-faint text-award',
 };
 
 /** A short fact, such as a status or a work mode. */

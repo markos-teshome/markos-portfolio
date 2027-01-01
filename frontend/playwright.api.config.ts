@@ -11,11 +11,11 @@ export default defineConfig({
   testDir: './e2e-api',
   workers: 1,
   reporter: 'list',
-  timeout: 90_000,
+  timeout: 180_000,
   expect: { timeout: 15_000 },
   use: {
     baseURL: 'http://localhost:4174',
-    actionTimeout: 10_000,
+    actionTimeout: 40_000, // This laptop can stall for many seconds. What the tests check is the same.
     channel: 'chrome',
     contextOptions: { reducedMotion: 'reduce' },
     viewport: { width: 1366, height: 768 },

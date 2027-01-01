@@ -1,24 +1,25 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/utils/cn';
+import { Reveal } from './Reveal';
+import { Stressed } from './Stressed';
 
 interface Props {
   id: string;
   title: string;
   intro?: string;
+  /** A link beside the heading. */
   action?: ReactNode;
-  className?: string;
 }
 
-export function SectionHeading({ id, title, intro, action, className }: Props) {
+export function SectionHeading({ id, title, intro, action }: Props) {
   return (
-    <div className={cn('mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 md:mb-14', className)}>
-      <div className="max-w-2xl">
+    <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-3 md:mb-14">
+      <div className="max-w-3xl">
         <h2 id={id} className="text-heading">
-          {title}
+          <Stressed text={title} />
         </h2>
-        {intro && <p className="mt-3 text-lg text-muted">{intro}</p>}
+        {intro && <p className="mt-3 max-w-2xl text-lg text-muted">{intro}</p>}
       </div>
       {action}
-    </div>
+    </Reveal>
   );
 }

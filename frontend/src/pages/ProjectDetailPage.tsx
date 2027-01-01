@@ -9,6 +9,7 @@ import { ProjectStage } from '@/components/common/ProjectStage';
 import { ProjectVideo } from '@/components/common/ProjectVideo';
 import { ShareProject } from '@/components/common/ShareProject';
 import { TechList } from '@/components/common/TechList';
+import { tintOf } from '@/components/art/tints';
 import { Backdrop } from '@/components/ui/Backdrop';
 import { Badge } from '@/components/ui/Badge';
 import { BulletList } from '@/components/ui/BulletList';
@@ -52,7 +53,7 @@ function useSections(project: Project): { id: string; title: string; body: React
         <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface text-base">
           {p.architecture.map((row) => (
             <li key={row.layer} className="grid gap-x-6 gap-y-0.5 px-5 py-4 sm:grid-cols-[7rem_1fr_1fr]">
-              <span className="font-display font-semibold text-brand-text">{row.layer}</span>
+              <span className="font-semibold text-brand-text">{row.layer}</span>
               <span className="font-medium">{row.tech}</span>
               <span className="text-muted">{row.purpose}</span>
             </li>
@@ -104,23 +105,24 @@ function CaseStudy({ project }: { project: Project }) {
 
   return (
     <article>
-      <div className="page-top">
+      <div className={cn('page-top', tintOf(project.art))}>
+        <div aria-hidden className="absolute inset-0 -z-20 bg-[linear-gradient(var(--t-bg),transparent)] opacity-70 print:hidden" />
         <Backdrop />
-        <Container className="pb-12 pt-6 md:pt-10">
+        <Container className="pb-14 pt-6 md:pt-10">
           <Breadcrumbs
             items={[
               { label: t('nav.projects'), path: '/projects' },
               { label: project.shortTitle ?? project.title, path: `/projects/${project.slug}` },
             ]}
           />
-          <header className="mt-6 max-w-4xl md:mt-10">
+          <header className="rise-in mt-8 max-w-5xl md:mt-14">
             {project.status && (
               <Badge tone={project.status === 'live' ? 'positive' : 'neutral'}>{t(`status.${project.status}`)}</Badge>
             )}
             <h1 className="mt-4 text-title">{project.title}</h1>
             <p className="mt-5 max-w-3xl text-xl leading-relaxed text-muted">{project.summary}</p>
             {project.achievement && (
-              <p className="mt-5 flex items-start gap-2.5 text-lg font-medium text-award">
+              <p className="mt-5 flex items-start gap-2.5 text-lg font-medium text-gold">
                 <Award aria-hidden className="mt-1 size-5 shrink-0" />
                 {project.achievement}
               </p>
@@ -130,18 +132,18 @@ function CaseStudy({ project }: { project: Project }) {
               <ShareProject project={project} />
             </div>
           </header>
-          <div className="mt-12 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="mt-12 md:mt-16">
             <ProjectStage project={project} />
-            <dl className="grid content-start gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
+            <dl className="mt-10 grid gap-x-10 gap-y-7 border-t border-line pt-7 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
               {facts.map(([label, value]) => (
-                <div key={label} className="border-t border-line pt-4">
-                  <dt className="font-mono text-sm text-muted">{label}</dt>
+                <div key={label}>
+                  <dt className="font-mono text-[0.8125rem] text-accent-text">{label}</dt>
                   <dd className="mt-1 font-medium leading-snug">{value}</dd>
                 </div>
               ))}
               {project.technologies.length > 0 && (
-                <div className="border-t border-line pt-4">
-                  <dt className="font-mono text-sm text-muted">{t('pages.project.technologies')}</dt>
+                <div className="sm:col-span-2">
+                  <dt className="font-mono text-[0.8125rem] text-accent-text">{t('pages.project.technologies')}</dt>
                   <dd className="mt-2">
                     <TechList items={project.technologies} />
                   </dd>
@@ -171,9 +173,13 @@ function CaseStudy({ project }: { project: Project }) {
             ))}
           </ul>
         </nav>
-        <div className="divide-y divide-line">
+        <div className="[&>section+section:not([id=responsibilities]):not(#responsibilities+section)]:border-t [&>section]:border-line">
           {sections.map((section) => (
-            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="py-10 text-lg [&>*]:max-w-3xl">
+            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className={cn(
+                'text-lg [&>*]:max-w-3xl',
+                // What I did myself stands out from what the team did.
+                section.id === 'responsibilities' ? 'my-8 rounded-[20px] border border-brand/40 bg-brand-faint p-6 md:p-10' : 'py-10 md:py-12',
+              )}>
               <h2 id={`${section.id}-title`} className="mb-4 text-2xl md:text-3xl">
                 {section.title}
               </h2>
@@ -205,7 +211,7 @@ function CaseStudy({ project }: { project: Project }) {
               <span className="flex items-center gap-2 text-muted">
                 <ArrowLeft aria-hidden className="size-4 transition-transform duration-200 group-hover:-translate-x-1" /> {t('pages.project.previous')}
               </span>
-              <span className="font-display text-lg font-semibold leading-snug group-hover:text-brand-text md:text-xl">
+              <span className="text-lg font-semibold leading-snug group-hover:text-brand-text md:text-xl">
                 {previous.shortTitle ?? previous.title}
               </span>
             </Link>
@@ -217,7 +223,7 @@ function CaseStudy({ project }: { project: Project }) {
               <span className="flex items-center gap-2 text-muted">
                 {t('pages.project.next')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
               </span>
-              <span className="font-display text-lg font-semibold leading-snug group-hover:text-brand-text md:text-xl">
+              <span className="text-lg font-semibold leading-snug group-hover:text-brand-text md:text-xl">
                 {next.shortTitle ?? next.title}
               </span>
             </Link>

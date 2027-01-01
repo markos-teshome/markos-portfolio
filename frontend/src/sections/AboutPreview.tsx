@@ -1,44 +1,32 @@
-import { CareerSteps } from '@/components/common/CareerSteps';
 import { ArrowLink } from '@/components/ui/ArrowLink';
 import { Container } from '@/components/ui/Container';
 import { Reveal } from '@/components/ui/Reveal';
+import { Stressed } from '@/components/ui/Stressed';
 import { usePortfolio } from '@/context/portfolio-context';
 import { t } from '@/text';
-import { hasAsset } from '@/utils/assets';
-import { cn } from '@/utils/cn';
+import { Highlights } from './Highlights';
 
-/** Heading and paragraphs are the "About" fields of the profile in the dashboard. */
+/** One large sentence, two short paragraphs and three results. The rest is on the About page. */
 export function AboutPreview() {
   const { profile } = usePortfolio();
-  const photo = profile.aboutImage && hasAsset(profile.aboutImage.src) ? profile.aboutImage : null;
-  const sentences = profile.about.lead.match(/[^.]+\.?/g) ?? [profile.about.lead];
   return (
-    <section id="about" aria-labelledby="about-title" className="py-20 md:py-28">
+    <section id="about" aria-labelledby="about-title" className="section border-t border-line">
       <Container>
-        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-          <Reveal>
-            <h2 id="about-title" className="text-heading">
-              {sentences.map((sentence, i) => (
-                <span key={sentence} className={cn('block', i > 0 && 'text-brand-text')}>
-                  {sentence.trim()}{' '}
-                </span>
-              ))}
-            </h2>
-            {photo && (
-              <img src={photo.src} alt={photo.alt} loading="lazy" className="mt-8 w-full max-w-md rounded-[14px] border border-line" />
-            )}
-          </Reveal>
-          <Reveal index={1} className="space-y-5 text-lg text-muted lg:pt-2">
-            {profile.about.short.map((paragraph, i) => (
-              <p key={paragraph} className={i === 0 ? 'text-xl leading-relaxed text-ink' : undefined}>
-                {paragraph}
-              </p>
+        <Reveal>
+          <h2 id="about-title" className="max-w-[17em] text-[clamp(2.125rem,1.4rem+2.6vw,4rem)] leading-[1.06] tracking-[-0.04em]">
+            <Stressed text={profile.headline} />
+          </h2>
+        </Reveal>
+        <div className="mt-12 grid gap-x-16 gap-y-14 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+          <Reveal className="space-y-4 text-lg text-muted">
+            {profile.about.short.slice(0, 2).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
             <ArrowLink to="/about">{t('pages.about.more')}</ArrowLink>
           </Reveal>
-        </div>
-        <div className="mt-14 md:mt-20">
-          <CareerSteps />
+          <Reveal index={1} className="lg:border-l lg:border-line lg:pl-12">
+            <Highlights limit={3} compact className="sm:gap-x-6" />
+          </Reveal>
         </div>
       </Container>
     </section>

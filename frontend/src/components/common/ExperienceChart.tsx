@@ -1,6 +1,7 @@
 import { usePortfolio } from '@/context/portfolio-context';
 import { useFormat } from '@/hooks/useFormat';
 import { currentMonthIndex, monthIndex } from '@/utils/format';
+import { t } from '@/text';
 import type { Experience } from '@/types/content';
 
 const endOf = (role: Experience) => (role.end ? monthIndex(role.end, 'end') : currentMonthIndex());
@@ -20,7 +21,15 @@ export function ExperienceChart() {
   const ticks = Array.from({ length: Math.ceil(span / step) }, (_, i) => start + i * step);
 
   return (
-    <figure aria-hidden className="hidden border-t border-line pt-7 md:block">
+    <figure aria-hidden className="mt-14 hidden md:block">
+      <figcaption className="mb-3 flex justify-end gap-6 text-sm text-muted">
+        <span className="flex items-center gap-2">
+          <span className="h-1.5 w-5 rounded-full bg-brand" /> {t('pages.experience.software')}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="h-1.5 w-5 rounded-full bg-accent" /> {t('pages.experience.other')}
+        </span>
+      </figcaption>
       <div className="border-b border-line pb-3">
         {chronological.map((role) => {
           const from = monthIndex(role.start) - start;
@@ -28,10 +37,10 @@ export function ExperienceChart() {
           return (
             <div key={role.id} className="grid grid-cols-[13rem_1fr] items-center gap-6 py-2">
               <span className="text-[0.9375rem] leading-tight">{role.organisation}</span>
-              <span className="relative h-5">
+              <span className="relative h-2">
                 <span
-                  className="absolute inset-y-0 rounded-md"
-                  style={{ background: role.nonTechnical ? 'var(--accent)' : 'var(--brand-solid)', left: `${(from / span) * 100}%`, width: `${(length / span) * 100}%` }}
+                  className="absolute inset-y-0 rounded-full"
+                  style={{ background: role.nonTechnical ? 'var(--accent)' : 'var(--brand)', left: `${(from / span) * 100}%`, width: `${(length / span) * 100}%` }}
                 />
               </span>
             </div>

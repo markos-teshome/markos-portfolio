@@ -856,6 +856,8 @@ class Profile(Singleton):
     about_short = line_list("about: homepage", help_text="One paragraph per line.")
     about_long = line_list("about: full page", help_text="One paragraph per line.")
     ambition = long_text("ambition", required=True)
+    focus = text("focus", 60)
+    exploring = text("currently exploring", 60)
     portrait = models.ForeignKey(
         Picture, models.SET_NULL, null=True, blank=True, related_name="portrait_of",
         help_text="Square, at least 750 x 750 pixels. The current portrait is used until a published picture is chosen.",

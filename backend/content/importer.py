@@ -326,7 +326,7 @@ class Importer:
             languages = item.children("languages")
             self.no_images(item, "aboutImage", "portrait")
             self.row_with(record, item, {
-                **same("role", "headline", "identities", "intro", "ambition"),
+                **same("role", "headline", "identities", "intro", "ambition", "focus", "exploring"),
                 "full_name": "fullName", "preferred_name": "preferredName", "native_name": "nativeName",
                 "resume_summary": "resumeSummary", "academic_summary": "academicSummary",
             })

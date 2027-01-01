@@ -91,7 +91,7 @@ export function AcademicCvPage() {
       <ResumeSection title="Skills and languages">
         <p>
           {technologies
-            .filter((item) => ['languages', 'backend', 'databases', 'ai'].includes(item.group))
+            .filter((item) => ['languages', 'backend', 'databases', 'ai', 'machine-learning'].includes(item.group))
             .map((item) => item.name)
             .join(', ')}
         </p>

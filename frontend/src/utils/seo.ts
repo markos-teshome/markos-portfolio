@@ -11,9 +11,13 @@ export interface RouteMeta {
 export const pagePaths = {
   home: '/',
   about: '/about',
+  skills: '/skills',
   projects: '/projects',
   experience: '/experience',
   academic: '/academic',
+  credentials: '/credentials',
+  leadership: '/leadership',
+  services: '/services',
   resume: '/resume',
   academicCv: '/academic-cv',
   contact: '/contact',

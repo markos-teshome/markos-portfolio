@@ -1,55 +1,55 @@
-import type { PointerEvent } from 'react';
-import { NeuralField } from '@/components/art/NeuralField';
-import { useOffscreenPause } from '@/hooks/useOffscreenPause';
+import { usePointerLight } from '@/hooks/usePointerLight';
 import { t } from '@/text';
 import type { Profile } from '@/types/content';
-import { hasAsset, HERO_PORTRAIT } from '@/utils/assets';
+import { hasAsset, PORTRAIT } from '@/utils/assets';
+import { cn } from '@/utils/cn';
 import { Logo } from './Logo';
 
-const MAX_TILT = 2.4; // Degrees.
-
-/** Leans the photo slightly towards a mouse. Touch, paused and reduced motion leave it still. */
-function lean(event: PointerEvent<HTMLDivElement>) {
-  const area = event.currentTarget;
-  if (event.pointerType !== 'mouse' || area.closest('[data-still]')) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const box = area.getBoundingClientRect();
-  const at = (offset: number, size: number) => Math.max(-1, Math.min(1, (offset / size) * 2 - 1)) * MAX_TILT;
-  area.style.setProperty('--ry', `${at(event.clientX - box.left, box.width).toFixed(2)}deg`);
-  area.style.setProperty('--rx', `${(-at(event.clientY - box.top, box.height)).toFixed(2)}deg`);
+interface Props {
+  profile: Profile;
+  className?: string;
+  /** Adds what I do now, in two lines under the photo. */
+  details?: boolean;
 }
 
-function settle(event: PointerEvent<HTMLDivElement>) {
-  event.currentTarget.style.removeProperty('--rx');
-  event.currentTarget.style.removeProperty('--ry');
-}
-
-/** The whole square photo, chosen in the dashboard, in front of soft light and a quiet network. */
-export function Portrait({ profile }: { profile: Profile }) {
-  const ref = useOffscreenPause<HTMLDivElement>();
+/** The whole photo, chosen in the dashboard, unchanged, on a card that answers the pointer. */
+export function Portrait({ profile, details, className }: Props) {
+  const card = usePointerLight<HTMLElement>(true);
   const own = profile.portrait && hasAsset(profile.portrait.src) ? profile.portrait : null;
+  const facts = [
+    [t('pages.hero.focus'), profile.focus],
+    [t('pages.hero.exploring'), profile.exploring],
+  ].filter(([, value]) => value);
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-[28rem] lg:max-w-none">
-      <div aria-hidden className="portrait-light" />
-      <NeuralField />
-      <div className="portrait-in relative" onPointerMove={lean} onPointerLeave={settle}>
-        <div className="portrait-frame">
-          {own || hasAsset(HERO_PORTRAIT) ? (
-            <img
-              src={own?.src ?? HERO_PORTRAIT}
-              alt={own?.alt ?? t('pages.hero.portraitAlt', { name: profile.fullName })}
-              width={960}
-              height={960}
-              fetchPriority="high"
-              className="block aspect-square h-auto w-full object-cover"
-            />
-          ) : (
-            <div className="grid aspect-square place-items-center bg-surface">
-              <Logo className="w-36" />
-            </div>
+    <div className={cn('portrait-in', className)}>
+      <figure ref={card} data-portrait className="portrait edge bg-surface">
+        <div className="lit overflow-hidden rounded-[inherit]">
+          <div className="grid aspect-square place-items-end bg-(--portrait-mat)">
+            {own || hasAsset(PORTRAIT) ? (
+              <img
+                src={own?.src ?? PORTRAIT}
+                alt={own?.alt ?? t('pages.hero.portraitAlt', { name: profile.fullName })}
+                fetchPriority="high"
+                className="block h-auto max-h-full w-full object-contain object-bottom"
+              />
+            ) : (
+              <Logo className="m-auto w-28 text-on-brand" />
+            )}
+          </div>
+          {details && facts.length > 0 && (
+            <figcaption className="px-5 py-3.5">
+              <dl className="space-y-1">
+                {facts.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-1.5">
+                    <dt className="font-mono text-xs text-accent-text">{label}</dt>
+                    <dd className="text-[0.8125rem] font-medium leading-snug sm:text-sm">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </figcaption>
           )}
         </div>
-      </div>
+      </figure>
     </div>
   );
 }

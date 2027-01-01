@@ -15,7 +15,7 @@ function setRootTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'light' ? '#f8fafc' : '#080b14');
+    ?.setAttribute('content', theme === 'light' ? '#f8fafc' : '#070a12');
 }
 
 function applyTheme(theme: Theme) {

@@ -1,11 +1,14 @@
 import { Download, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { t } from '@/text';
+import { Link } from 'react-router';
+import { Backdrop } from '@/components/ui/Backdrop';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { usePortfolio } from '@/context/portfolio-context';
 import type { Resume } from '@/types/content';
 import { hasAsset } from '@/utils/assets';
+import { cn } from '@/utils/cn';
 
 interface SheetProps {
   title: string;
@@ -18,11 +21,27 @@ interface SheetProps {
 export function ResumeSheet({ title, summary, kind, children }: SheetProps) {
   const { profile, contact, socialLinks, resumes } = usePortfolio();
   const current = resumes.find((resume) => resume.id === kind);
-  const other = resumes.find((resume) => resume.id !== kind);
   return (
-    <Container className="py-10 md:py-14 print:max-w-none print:p-0">
-      <div className="mx-auto mb-6 flex max-w-[54rem] flex-wrap items-center gap-3 print:hidden">
-        <Button onClick={() => window.print()}>
+    <div className="page-top print:m-0 print:p-0">
+      <Backdrop />
+      <Container className="grid gap-x-12 gap-y-8 py-10 md:py-14 lg:grid-cols-[13rem_minmax(0,1fr)] print:block print:max-w-none print:p-0">
+      <div className="flex flex-wrap content-start gap-3 self-start lg:sticky lg:top-28 lg:flex-col print:hidden">
+        <nav aria-label={t('resumePage.choose')} className="flex w-full rounded-xl border border-line bg-surface p-1 lg:flex-col">
+          {resumes.map((resume) => (
+            <Link
+              key={resume.id}
+              to={resume.path}
+              aria-current={resume === current ? 'page' : undefined}
+              className={cn(
+                'flex min-h-11 flex-1 items-center justify-center rounded-lg px-3 text-center text-[0.9375rem] font-medium leading-tight transition-colors duration-200 lg:justify-start lg:text-left',
+                resume === current ? 'bg-brand-faint text-brand-text' : 'text-muted hover:text-ink',
+              )}
+            >
+              {resume.title}
+            </Link>
+          ))}
+        </nav>
+        <Button onClick={() => window.print()} className="px-4 text-[0.9375rem]">
           <Printer aria-hidden /> {t('resumePage.print')}
         </Button>
         {current && hasAsset(current.pdf) && (
@@ -30,17 +49,13 @@ export function ResumeSheet({ title, summary, kind, children }: SheetProps) {
             <Download aria-hidden /> {t('resumePage.download')}
           </ButtonLink>
         )}
-        {other && (
-          <ButtonLink to={other.path} variant="secondary">
-            {t(kind === 'engineering' ? 'resumePage.viewAcademic' : 'resumePage.viewEngineering')}
-          </ButtonLink>
-        )}
       </div>
       <article
-        className="resume card mx-auto max-w-[54rem] p-6 sm:p-10 md:p-14 print:rounded-none print:max-w-none print:border-0 print:p-0">
-        <header className="border-b-2 border-brand pb-5">
-          <h1 className="text-4xl leading-tight tracking-tight print:text-[22pt]">{profile.fullName}</h1>
-          <p className="mt-1 font-display text-xl font-medium text-brand-text print:text-[12pt]">{title}</p>
+        className="resume card relative w-full max-w-[56rem] overflow-hidden p-6 pt-9 shadow-lift sm:p-10 md:p-14 print:max-w-none print:overflow-visible print:rounded-none print:border-0 print:p-0">
+        <div aria-hidden className="tibeb absolute inset-x-0 top-0 h-2.5 opacity-80 print:hidden" />
+        <header className="border-b border-line-strong/50 pb-6">
+          <h1 className="text-[clamp(2rem,1.4rem+2vw,3rem)] leading-tight print:text-[22pt]">{profile.fullName}</h1>
+          <p className="mt-1 text-xl font-medium text-brand-text print:text-[12pt]">{title}</p>
           <ul className="mt-3 flex flex-wrap gap-x-5 text-[0.9375rem] text-muted print:text-[9pt]">
             <li className="py-1 print:py-0">{contact.location}</li>
             {socialLinks.map((link) => (
@@ -55,7 +70,8 @@ export function ResumeSheet({ title, summary, kind, children }: SheetProps) {
         <p className="mt-5">{summary}</p>
         {children}
       </article>
-    </Container>
+      </Container>
+    </div>
   );
 }
 

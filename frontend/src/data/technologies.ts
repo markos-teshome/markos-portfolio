@@ -1,13 +1,14 @@
 import type { Technology, TechnologyGroup } from '../types/content';
 
 export const technologyGroups: TechnologyGroup[] = [
-  { id: 'languages', name: 'Programming languages' },
-  { id: 'frontend', name: 'Frontend' },
-  { id: 'backend', name: 'Backend' },
-  { id: 'mobile', name: 'Mobile development' },
+  { id: 'languages', name: 'Programming Languages' },
+  { id: 'frontend', name: 'Frontend Development' },
+  { id: 'backend', name: 'Backend Development' },
+  { id: 'mobile', name: 'Mobile Development' },
   { id: 'databases', name: 'Databases' },
-  { id: 'ai', name: 'AI and data science' },
-  { id: 'tools', name: 'Tools and platforms' },
+  { id: 'ai', name: 'Artificial Intelligence' },
+  { id: 'machine-learning', name: 'Machine Learning' },
+  { id: 'tools', name: 'Tools and Platforms' },
 ];
 
 /**
@@ -46,12 +47,12 @@ export const technologies: Technology[] = [
   { name: 'MariaDB', group: 'databases' },
   { name: 'Prisma', group: 'databases' },
 
-  { name: 'Machine Learning', group: 'ai', exploring: true },
+  { name: 'Machine Learning', group: 'machine-learning', exploring: true },
   { name: 'Deep Learning', group: 'ai', exploring: true },
   { name: 'Natural Language Processing', group: 'ai', exploring: true },
   { name: 'Computer Vision', group: 'ai', exploring: true },
-  { name: 'PyTorch', group: 'ai', exploring: true },
-  { name: 'TensorFlow', group: 'ai', exploring: true },
+  { name: 'PyTorch', group: 'machine-learning', exploring: true },
+  { name: 'TensorFlow', group: 'machine-learning', exploring: true },
 
   { name: 'Git', group: 'tools' },
   { name: 'GitHub', group: 'tools' },

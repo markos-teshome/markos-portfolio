@@ -10,15 +10,15 @@ export const settings: WebsiteSettings = {
 export const contact: ContactInformation = {
   email: site.email,
   location: 'Addis Ababa, Ethiopia',
-  availability: 'Open to opportunities',
+  availability: 'Available for opportunities',
 };
 
 export const profile: Profile = {
   fullName: site.name,
   preferredName: 'Mark',
   nativeName: 'ማርቆስ ተሾመ ሽፈራው',
-  role: 'Software Engineer',
-  headline: 'Software Engineer & Full-Stack Developer',
+  role: 'Software Engineer & Aspiring AI Researcher',
+  headline: 'I build software that makes *everyday services* simpler.',
   identities: [
     'Full-Stack Developer',
     'Mobile Application Developer',
@@ -31,18 +31,20 @@ export const profile: Profile = {
     { name: 'English', level: 'Professional working proficiency' },
   ],
   intro:
-    'I build intelligent web and mobile applications that solve real-world challenges. My interests lie at the intersection of software engineering, artificial intelligence and technology for social impact.',
+    'I build web and mobile applications and explore how artificial intelligence can solve real-world challenges in transportation, education and digital accessibility.',
+  focus: 'Full-Stack & Mobile Development',
+  exploring: 'Applied AI & Machine Learning',
   resumeSummary:
     'Software engineer working across web and mobile with Django, React, Next.js, Flutter and PostgreSQL. Experience with learning platforms used by more than 200 students, WordPress sites, marketplace software and call center systems, much of it remote. BSc in Software Engineering, CGPA 3.85/4.00.',
   academicSummary:
     "Software Engineering graduate with a CGPA of 3.85/4.00 and a final year project ranked second among 114 in the Faculty of Computing. Seeking a master's degree in artificial intelligence or computer science to study intelligent transportation, accessible technology and data-driven public services.",
   about: {
-    lead: 'Engineering practical solutions. Exploring intelligent systems.',
+    lead: 'Engineering with *curiosity and purpose.*',
     short: [
-      "I'm Markos Teshome Shiferaw, a software engineer based in Addis Ababa, Ethiopia, specializing in full-stack web and mobile application development.",
+      "I'm Markos Teshome Shiferaw, a software engineer based in Addis Ababa, Ethiopia. I build web applications, mobile products and digital learning platforms.",
       "I graduated from Bahir Dar University with a CGPA of 3.85/4.00. My team's AI-powered Road Traffic Control System ranked second among 114 final-year projects in the Faculty of Computing.",
-      'My interests extend beyond software development to artificial intelligence, intelligent transportation systems, entrepreneurship and accessible technology.',
-      'I aspire to advance my research capabilities and develop intelligent solutions that create meaningful opportunities for communities in Ethiopia and beyond.',
+      "I'm particularly interested in artificial intelligence, machine learning and intelligent systems that improve education, transportation and accessibility.",
+      'Beyond engineering, I enjoy entrepreneurship, mentoring and supporting young people through digital learning.',
     ],
     long: [
       'I am a software engineer from Ethiopia, and you can call me Mark. I build web applications with React, Next.js and Django, and mobile applications with Flutter.',
@@ -62,7 +64,7 @@ export const highlights: Highlight[] = [
     id: 'cgpa',
     value: '3.85',
     suffix: '/4.00',
-    label: 'Academic GPA',
+    label: 'CGPA',
     detail: 'BSc Software Engineering',
     icon: 'graduation',
   },
@@ -70,14 +72,14 @@ export const highlights: Highlight[] = [
     id: 'rank',
     value: '2nd',
     suffix: ' of 114',
-    label: 'Faculty final-year project competition',
+    label: 'Final-year projects, Faculty of Computing',
     detail: 'Faculty of Computing, 2026',
     icon: 'award',
   },
   {
     id: 'reach',
     value: '12,000+',
-    label: 'Students reached',
+    label: 'Students reached through digital learning outreach',
     detail: 'Outreach across eight campuses',
     icon: 'users',
   },

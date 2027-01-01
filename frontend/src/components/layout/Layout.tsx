@@ -2,9 +2,10 @@ import { LazyMotion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { t } from '@/text';
 import { Toaster } from 'react-hot-toast';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
+import { movedSections } from './navigation';
 
 /** Loaded after first paint, in time for the first section below the fold. */
 const loadFeatures = () =>
@@ -24,7 +25,8 @@ function setGlide(event: React.MouseEvent) {
 }
 
 export function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const moved = movedSections[pathname.replace(/(.)\/$/, '$1') + hash];
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
 
@@ -40,17 +42,19 @@ export function Layout() {
     <LazyMotion features={loadFeatures} strict>
       <a
         href="#main"
-        className="fixed left-4 top-3 z-50 -translate-y-24 rounded-[10px] bg-brand-solid px-4 py-2 font-medium text-white focus:translate-y-0 print:hidden"
+        className="fixed left-4 top-3 z-50 -translate-y-24 rounded-[10px] bg-brand-solid px-4 py-2 font-medium text-on-brand focus:translate-y-0 print:hidden"
       >
         {t('nav.skip')}
       </a>
+      <div onClickCapture={setGlide}>
       <Navbar />
-      <main id="main" ref={main} tabIndex={-1} onClickCapture={setGlide}>
+      <main id="main" ref={main} tabIndex={-1}>
         <div key={pathname} className="page-in">
-          <Outlet />
+          {moved ? <Navigate to={moved} replace /> : <Outlet />}
         </div>
       </main>
       <Footer />
+      </div>
       <ScrollRestoration />
       <Toaster
         position="bottom-right"

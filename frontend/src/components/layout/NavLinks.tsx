@@ -1,25 +1,19 @@
 import { useEffect, useRef } from 'react';
-import { NavLink, useLocation } from 'react-router';
-import { useActiveSection } from '@/hooks/useActiveSection';
+import { Link } from 'react-router';
 import { t } from '@/text';
 import { cn } from '@/utils/cn';
-import { mainLinks, sectionToPath } from './navigation';
-
-const sectionIds = Object.keys(sectionToPath);
+import { mainLinks } from './navigation';
+import { useCurrentLink } from './useCurrentLink';
 
 /** The main links, with one line that glides to the current page, or to the homepage section in view. */
 export function NavLinks() {
-  const { pathname } = useLocation();
-  const section = useActiveSection(sectionIds, pathname === '/');
-  const current = section
-    ? sectionToPath[section]
-    : mainLinks.find((link) => (link.to === '/' ? pathname === '/' : pathname.startsWith(link.to)))?.to;
+  const current = useCurrentLink();
   const list = useRef<HTMLUListElement>(null);
   const line = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const place = () => {
-      const link = list.current?.querySelector<HTMLElement>('[data-current]');
+      const link = list.current?.querySelector<HTMLElement>('[aria-current]');
       if (!line.current) return;
       line.current.style.opacity = link ? '1' : '0';
       if (link) line.current.style.transform = `translateX(${link.offsetLeft + 14}px) scaleX(${link.offsetWidth - 28})`;
@@ -35,24 +29,30 @@ export function NavLinks() {
       <ul ref={list} className="flex items-center">
         {mainLinks.map((link) => (
           <li key={link.to}>
-            <NavLink
+            <Link
               to={link.to}
-              end={link.to === '/'}
-              data-current={current === link.to || undefined}
+              aria-current={current === link.to ? 'true' : undefined}
               className={cn(
-                'flex min-h-11 items-center whitespace-nowrap px-3.5 text-[0.9375rem] font-medium transition-colors duration-200',
+                'group flex min-h-11 items-center whitespace-nowrap px-3.5 text-[0.9375rem] font-medium transition-colors duration-200',
                 current === link.to ? 'text-ink' : 'text-muted hover:text-ink',
               )}
             >
-              {t(`nav.${link.key}`)}
-            </NavLink>
+              <span
+                className={cn(
+                  'bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-[position:0_100%] bg-no-repeat py-1 transition-[background-size] duration-250 ease-(--ease)',
+                  current !== link.to && 'group-hover:bg-[length:100%_1px]',
+                )}
+              >
+                {t(`nav.${link.key}`)}
+              </span>
+            </Link>
           </li>
         ))}
       </ul>
       <span
         ref={line}
         aria-hidden
-        className="absolute bottom-1 left-0 h-0.5 w-px origin-left bg-brand opacity-0 transition-[transform,opacity] duration-300 ease-(--ease)"
+        className="absolute bottom-1 left-0 h-0.5 w-px origin-left bg-(--accent) opacity-0 transition-[transform,opacity] duration-300 ease-(--ease)"
       />
     </nav>
   );

@@ -17,7 +17,7 @@ export function Reveal({ children, className, index = 0 }: Props) {
     <m.div
       data-reveal
       className={className}
-      initial={{ opacity: 0, y: 22 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -8% 0px' }}
       transition={{ duration: 0.5, delay: Math.min(index, 5) * 0.08, ease: [0.22, 0.8, 0.3, 1] }}

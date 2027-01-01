@@ -126,5 +126,7 @@ The website is in English only. The Amharic fields and texts stay in the databas
 `?lang=am`. The dashboard hides them. `STUDIO_AMHARIC = True` in `config/settings/base.py` brings back the fields,
 statistics and translation pages. `scripts/amharic/` holds the Amharic for a fresh import.
 
-`manage.py apply_redesign_text` puts the texts of the redesign into the profile and highlights. It only changes a text
-that is still exactly the one from the first import.
+`manage.py apply_redesign_text` puts the texts of the redesign into the profile, highlights, research statement and
+technology groups, and with `--portrait FILE` the suit photo. It only changes a text that is still one the first import or
+this command wrote, and never replaces a portrait chosen in the dashboard. Once only, it also adds two research interests and
+a separate group for the machine learning tools.

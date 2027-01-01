@@ -2,7 +2,7 @@ import type { ResearchContent } from '../types/content';
 
 export const research: ResearchContent = {
   statement:
-    'I am a software engineer and aspiring researcher. My questions come from problems I have worked on: traffic systems that run on paper, learning tools that shut some students out, and language technology that does not understand Amharic.',
+    "I'm interested in applying machine learning, natural language processing and intelligent systems to practical challenges in Ethiopia and beyond. My questions come from problems I have worked on: traffic systems that run on paper, learning tools that shut some students out, and language technology that does not understand Amharic.",
   topics: [
     'Artificial intelligence',
     'machine learning',
@@ -32,8 +32,20 @@ export const research: ResearchContent = {
     },
     {
       id: 'machine-learning',
-      title: 'Machine learning and computer vision',
-      description: 'The foundations I studied at university and continue to build on for the applied work above.',
+      title: 'Machine learning',
+      description: 'The foundation under every other topic here. I studied it at university and continue to build on it.',
+    },
+    {
+      id: 'computer-vision',
+      title: 'Computer vision',
+      description:
+        'How software can read what a camera sees, for example to follow traffic at an intersection. I am still studying the foundations.',
+    },
+    {
+      id: 'agriculture',
+      title: 'Agricultural AI and crop yield forecasting',
+      description:
+        'How forecasts built from weather, soil and harvest records could help farmers plan. This is a future direction. I have not done research in it yet.',
     },
   ],
   explorations: [

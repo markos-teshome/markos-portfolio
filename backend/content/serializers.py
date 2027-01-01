@@ -244,6 +244,7 @@ def profile(item, c):
             "long": item.tr_list("about_long", c.language),
         },
         "ambition": t("ambition"),
+        **optional(focus=item.focus, exploring=item.exploring),
         **optional(portrait=picture(item.portrait, c), aboutImage=picture(item.about_image, c)),
     }
 

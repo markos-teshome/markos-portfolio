@@ -65,8 +65,7 @@ automatically when they exist, and a fallback is shown until then:
 
 | File | Used for |
 | --- | --- |
-| `frontend/public/images/profile.webp` | Formal portrait on the About page (present) |
-| `frontend/public/images/markos-engineer.webp` | Homepage photo, unless one is chosen in the dashboard (present) |
+| `frontend/public/images/profile.webp` | Portrait on the homepage and About page, unless one is chosen in the dashboard (present, 250 x 250 px) |
 | `frontend/public/documents/Markos_Teshome_CV.pdf` | Download button on `/resume` |
 | `frontend/public/documents/Markos_Academic_CV.pdf` | Download button on `/academic-cv` |
 

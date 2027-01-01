@@ -735,8 +735,12 @@ class ProfileAdmin(PicturePreviewMixin, SingletonAdmin):
     autocomplete_fields = ["portrait", "about_image"]
     inlines = [LanguageRows]
     fieldsets = [
-        ("Name and title", {"fields": pairs("full_name", "preferred_name", "native_name", "role", "headline", "identities")}),
-        ("Homepage", {"fields": pairs("intro", "about_lead", "about_short")}),
+        ("Name and title", {"fields": pairs("full_name", "preferred_name", "native_name", "role", "identities")}),
+        ("Homepage", {
+            "description": "The intro stands under your name and role at the top of the homepage. The headline opens the section below it. In the headline and the about lead, put asterisks around the words to stress, like *these words*."
+            " Focus and Exploring are the two lines under the photo. An empty one is hidden.",
+            "fields": [*pairs("headline", "intro"), "focus", "exploring", *pairs("about_lead", "about_short")],
+        }),
         ("About page", {"fields": pairs("about_long", "ambition")}),
         ("Resumes", {"fields": pairs("resume_summary", "academic_summary")}),
         ("Photos", {"fields": ["portrait", "about_image", "pictures"]}),

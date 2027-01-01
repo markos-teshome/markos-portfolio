@@ -1,14 +1,6 @@
-import { useOffscreenPause } from '@/hooks/useOffscreenPause';
+import { cn } from '@/utils/cn';
 
-/** Slow coloured light behind a page top. `grid` adds fine lines, for the homepage. */
-export function Backdrop({ grid = false }: { grid?: boolean }) {
-  const ref = useOffscreenPause<HTMLDivElement>();
-  return (
-    <div ref={ref} aria-hidden className="backdrop print:hidden">
-      <span className="backdrop-light" />
-      <span className="backdrop-light" />
-      <span className="backdrop-light" />
-      {grid && <div className="backdrop-grid" />}
-    </div>
-  );
+/** Two soft lights behind a page top. */
+export function Backdrop({ side = 'right' }: { side?: 'left' | 'right' }) {
+  return <div aria-hidden className={cn('backdrop print:hidden', side === 'left' && 'backdrop-left')} />;
 }

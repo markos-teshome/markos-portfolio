@@ -4,11 +4,15 @@ import { expect, test, type Page } from '@playwright/test';
 const pages = [
   '/',
   '/about',
+  '/skills',
   '/projects',
   '/projects/road-traffic-control-system',
   '/projects/wisdom-walk',
   '/experience',
   '/academic',
+  '/credentials',
+  '/leadership',
+  '/services',
   '/resume',
   '/academic-cv',
   '/contact',
@@ -17,7 +21,7 @@ const viewports = [
   [320, 568],
   [360, 800],
   [390, 844],
-  [425, 915],
+  [428, 926],
   [768, 1024],
   [1024, 768],
   [1366, 768],
@@ -132,7 +136,7 @@ test('mobile menu traps focus, closes with Escape and navigates', async ({ page 
   await menu.getByRole('link', { name: 'Projects' }).click();
   await expect(page).toHaveURL('/projects');
   await expect(menu).toBeHidden();
-  await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Selected work.' })).toBeVisible();
 });
 
 test('keyboard: skip link and Resume menu, then a link to a section of another page', async ({ page }) => {
@@ -155,9 +159,9 @@ test('keyboard: skip link and Resume menu, then a link to a section of another p
   await expect(resume).toBeFocused();
   await expect(resume).toHaveAttribute('aria-expanded', 'false');
 
-  await page.getByRole('link', { name: 'All leadership roles' }).click();
-  await expect(page).toHaveURL('/about#leadership');
-  await expect(page.locator('#leadership')).toBeInViewport();
+  await page.getByRole('link', { name: 'Explore My Research Interests' }).click();
+  await expect(page).toHaveURL('/academic#research');
+  await expect(page.locator('#research')).toBeInViewport();
 });
 
 test('hero actions fit in the first 1366x768 viewport', async ({ page }) => {
@@ -165,14 +169,17 @@ test('hero actions fit in the first 1366x768 viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 650 });
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Explore My Work' })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole('link', { name: 'GitHub' }).first()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: 'View Resume' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Software Engineer & Aspiring AI Researcher').first()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('img', { name: /navy suit/ })).toBeInViewport({ ratio: 1 });
 });
 
 test('portrait loads undistorted and fully visible on laptop and phone', async ({ page }) => {
   for (const viewport of [{ width: 1366, height: 768 }, { width: 360, height: 800 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const portrait = page.getByRole('img', { name: /typing on a laptop/ });
+    const portrait = page.getByRole('img', { name: /navy suit/ });
     await portrait.scrollIntoViewIfNeeded();
     await expect(portrait).toBeInViewport({ ratio: 1 });
     const size = await portrait.evaluate((img: HTMLImageElement) => ({
@@ -184,39 +191,35 @@ test('portrait loads undistorted and fully visible on laptop and phone', async (
   }
 });
 
-test('the secondary role changes, can be paused, and is a plain list with reduced motion', async ({ page, browser }) => {
-  await page.goto('/');
-  await expect(page.getByText('Full-Stack Developer, Mobile Application Developer, Aspiring AI Researcher')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pause animation' })).toBeHidden();
-
-  const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 1366, height: 768 } });
-  const moving = await context.newPage();
-  await moving.goto('/');
-  const role = moving.locator('[data-role=current]');
-  await expect(role).toHaveText('Full-Stack Developer');
-  const top = () => moving.getByRole('link', { name: 'Explore My Work' }).evaluate((link) => link.getBoundingClientRect().top);
-  await moving.waitForTimeout(1500); // The entrance is over.
-  const before = await top();
-  await expect(role).toHaveText('Mobile Application Developer');
-  expect(await top()).toBe(before);
-  await moving.getByRole('button', { name: 'Pause animation' }).click();
-  const shown = await role.textContent();
-  await moving.waitForTimeout(5000);
-  await expect(role).toHaveText(shown!);
-  await expect(moving.locator('.neural-signal').first()).toHaveCSS('animation-play-state', 'paused');
-  await expect(moving.getByRole('button', { name: 'Play animation' })).toBeVisible();
-
-  // The photo leans towards the mouse by less than 3 degrees.
-  await moving.getByRole('button', { name: 'Play animation' }).click();
-  const box = (await moving.locator('.portrait-frame').boundingBox())!;
-  await moving.mouse.move(box.x + 5, box.y + 5);
-  await moving.mouse.move(box.x + 8, box.y + 8);
-  const angles = await moving.locator('.portrait-in').evaluate((area) => ['--rx', '--ry'].map((name) => parseFloat(area.style.getPropertyValue(name))));
-  for (const angle of angles) {
-    expect(Math.abs(angle)).toBeGreaterThan(1);
-    expect(Math.abs(angle)).toBeLessThan(3);
+test('the main links are in one row at the top, and mark the current page', async ({ page }) => {
+  for (const width of [1024, 1366]) {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto('/about');
+    const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
+    await expect(links).toHaveText(['Home', 'About', 'Skills', 'Projects', 'Experience', 'Academic', 'Contact']);
+    const tops = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(1);
+    expect(tops[0]).toBeLessThan(72);
+    await links.filter({ hasText: 'Skills' }).click();
+    await expect(page).toHaveURL('/skills');
+    await expect(page.getByRole('heading', { level: 1, name: 'Technologies I work with.' })).toBeInViewport();
+    await expect(links.filter({ hasText: 'Skills' })).toHaveAttribute('aria-current', 'true');
   }
-  await context.close();
+});
+
+test('links to sections that moved still arrive', async ({ page }) => {
+  for (const [from, to] of [
+    ['/about#leadership', '/leadership'],
+    ['/about#learning', '/credentials#certificates'],
+    ['/about#services', '/services'],
+    ['/about#journey', '/experience'],
+    ['/academic#awards', '/credentials'],
+  ]) {
+    await page.goto('about:blank'); // A change of the hash alone would not load the page again.
+    await page.goto(from);
+    await expect(page).toHaveURL(to);
+    await expect(page.locator('h1')).toBeVisible();
+  }
 });
 
 test('the site is in English only, also for visitors who had chosen Amharic before', async ({ page }) => {
@@ -243,24 +246,74 @@ test('homepage results show their exact values, and content arrives without redu
   const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 1366, height: 768 } });
   const page = await context.newPage();
   await page.goto('/');
-  const highlights = page.getByRole('region', { name: 'Highlights', exact: true });
-  await highlights.scrollIntoViewIfNeeded();
-  for (const value of ['3.85', '2nd', '12,000+', '500+'])
-    await expect(highlights.locator('span[aria-hidden]').getByText(value, { exact: true })).toBeVisible();
-  const last = page.getByRole('heading', { name: "Let's build something meaningful." });
+  const about = page.locator('#about');
+  await about.locator('dl').scrollIntoViewIfNeeded();
+  for (const value of [/^3\.85\/4\.00$/, /^2nd of 114$/, /^12,000\+$/]) await expect(about.locator('dd').filter({ hasText: value })).toBeVisible();
+  const last = page.getByRole('heading', { name: "Let's create something meaningful." });
   await last.scrollIntoViewIfNeeded();
   await expect(page.locator('#contact [data-reveal]')).toHaveCSS('opacity', '1');
   await context.close();
 });
 
-test('choosing a technology shows where it was used', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('tab', { name: 'Mobile development' }).click();
-  await page.getByRole('button', { name: 'Flutter' }).click();
+test('the technology studio shows where each technology was used, by mouse, keyboard and link', async ({ page }) => {
+  await page.goto('/skills');
   const panel = page.getByRole('tabpanel');
-  await expect(panel.getByRole('heading', { name: 'Flutter' })).toBeVisible();
-  await panel.getByRole('link', { name: 'Nilewing' }).click();
+  await page.getByRole('tab', { name: 'Mobile Development' }).click();
+  const flutter = panel.getByRole('button', { name: 'Flutter' });
+  await expect(flutter).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Used in a project on this site.')).toBeVisible();
+
+  // Arrow keys move between categories. What I am still studying says so.
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('tab', { name: 'Programming Languages' })).toBeFocused();
+  await page.getByRole('tab', { name: 'Machine Learning' }).click();
+  await panel.getByRole('button', { name: 'PyTorch' }).click();
+  await expect(page.getByText('I am still studying this.')).toBeVisible();
+
+  await page.goto('/skills?tech=flutter');
+  await expect(page.getByRole('tab', { name: 'Mobile Development' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('link', { name: 'Nilewing' }).click();
   await expect(page).toHaveURL('/projects/nilewing');
+});
+
+test('a research interest is explained when it is chosen', async ({ page }) => {
+  await page.goto('/');
+  const research = page.locator('#research');
+  const chosen = research.getByRole('button', { name: 'Agricultural AI' });
+  await chosen.click();
+  await expect(chosen).toHaveAttribute('aria-pressed', 'true');
+  await expect(research.getByRole('heading', { name: 'Agricultural AI and crop yield forecasting' })).toBeVisible();
+  await expect(research.getByText('I have not done research in it yet.')).toBeVisible();
+  await expect(research.getByRole('heading', { name: 'Computer vision' })).toBeHidden();
+});
+
+test('the career timeline follows the role being read', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/experience');
+  const roles = page.getByRole('navigation', { name: 'Roles by date' });
+  await roles.getByRole('link', { name: 'Dream More Trading PLC' }).click();
+  await expect(roles.getByRole('link', { name: 'Dream More Trading PLC' })).toHaveAttribute('aria-current', 'true');
+  const role = page.locator('#role-dream-more');
+  await expect(role).toBeInViewport();
+  await expect(role.getByText('Organized digital events')).toBeHidden();
+  await role.getByText('What the role involved').click();
+  await expect(role.getByText('Organized digital events')).toBeVisible();
+});
+
+test('the network moves on a laptop, and stands still on phones and with reduced motion', async ({ browser }) => {
+  for (const [width, reducedMotion, moves] of [[1366, 'no-preference', true], [1366, 'reduce', false], [390, 'no-preference', false]] as const) {
+    const context = await browser.newContext({ reducedMotion, viewport: { width, height: 768 } });
+    const page = await context.newPage();
+    await page.goto('/');
+    const network = page.locator('#hero canvas');
+    await expect(page.getByRole('img', { name: /navy suit/ })).toBeVisible();
+    await page.waitForTimeout(1200); // Past the entrance, which changes sizes.
+    const picture = () => network.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+    const before = await picture();
+    await page.waitForTimeout(700);
+    expect((await picture()) !== before, `${width}px, ${reducedMotion}`).toBe(moves);
+    await context.close();
+  }
 });
 
 test('command palette opens from the keyboard, searches and navigates', async ({ page }) => {
@@ -277,11 +330,11 @@ test('command palette opens from the keyboard, searches and navigates', async ({
   await expect(page).toHaveURL('/projects/ecamel-jara-education');
   await expect(search).toBeHidden();
 
-  await page.getByRole('button', { name: 'Search and commands' }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await search.fill('zzz');
   await expect(page.getByText('Nothing matches that search.')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Search and commands' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
 });
 
 test('project filters are kept in the address and survive going back', async ({ page }) => {

@@ -11,29 +11,21 @@ const FORMS = [
   ['ሎ', 'lo'],
 ];
 
+/** Why Amharic is a research question, in one row of letters. */
 export function FidelTable() {
   return (
-    <figure>
-      <ol aria-label={t('pages.research.fidelLabel')} className="grid grid-cols-7 gap-1 sm:gap-2">
+    <figure className="grid items-center gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <ol aria-label={t('pages.research.fidelLabel')} className="grid grid-cols-7 text-center">
         {FORMS.map(([letter, sound], i) => (
-          <li
-            key={letter}
-            className={
-              i === 0
-                ? 'rounded-lg bg-(--panel-tile) py-3 text-center text-white sm:rounded-xl sm:py-5'
-                : 'rounded-lg border border-line bg-surface py-3 text-center sm:rounded-xl sm:py-5'
-            }
-          >
-            <span lang="am" className="block font-display text-[1.75rem] font-semibold leading-tight sm:text-5xl">
+          <li key={letter} className={i === 0 ? 'text-brand-text' : ''}>
+            <span lang="am" className="block text-[clamp(2rem,1rem+4.4vw,5rem)] font-semibold leading-tight">
               {letter}
             </span>
-            <span className={i === 0 ? 'mt-1.5 block font-mono text-sm' : 'mt-1.5 block font-mono text-sm text-muted'}>
-              {sound}
-            </span>
+            <span className={i === 0 ? 'mt-1 block font-mono text-sm' : 'mt-1 block font-mono text-sm text-muted'}>{sound}</span>
           </li>
         ))}
       </ol>
-      <figcaption className="mt-4 text-[0.9375rem] text-muted">{t('pages.research.fidelCaption')}</figcaption>
+      <figcaption className="text-muted">{t('pages.research.fidelCaption')}</figcaption>
     </figure>
   );
 }

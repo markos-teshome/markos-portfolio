@@ -1,14 +1,28 @@
-import type { IconType } from 'react-icons';
+import { Database, Languages, Layers, Network, Phone, PhoneCall, Plug, ScanEye } from 'lucide-react';
+import type { ComponentType } from 'react';
 import { FaJava } from 'react-icons/fa6';
 import {
-  SiCplusplus, SiCss, SiDart, SiDjango, SiExpress, SiFlutter, SiGit, SiGithub, SiHtml5, SiJavascript,
+  SiCplusplus, SiCss, SiFigma, SiMysql, SiNestjs, SiPhp, SiDart, SiDjango, SiExpress, SiFlutter, SiGit, SiGithub, SiHtml5, SiJavascript,
   SiMariadb, SiMoodle, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPostman, SiPrisma, SiPython, SiPytorch,
   SiReact, SiSqlite, SiTailwindcss, SiTensorflow, SiTypescript, SiVercel, SiVite, SiWordpress,
 } from 'react-icons/si';
 import { VscVscode } from 'react-icons/vsc';
 
-/** Brand marks. Skills without one are shown as text only. */
-export const skillIcons: Record<string, IconType | undefined> = {
+/** Brand marks, and plain signs for fields of study. Skills without one show their first letters. */
+export const skillIcons: Record<string, ComponentType<{ className?: string; 'aria-hidden'?: boolean }> | undefined> = {
+  'Machine Learning': Network,
+  'Deep Learning': Layers,
+  'Natural Language Processing': Languages,
+  'Computer Vision': ScanEye,
+  SQL: Database,
+  'REST APIs': Plug,
+  FusionPBX: Phone,
+  FreeSWITCH: PhoneCall,
+  'Django REST Framework': SiDjango,
+  NestJS: SiNestjs,
+  MySQL: SiMysql,
+  PHP: SiPhp,
+  Figma: SiFigma,
   Python: SiPython,
   JavaScript: SiJavascript,
   TypeScript: SiTypescript,

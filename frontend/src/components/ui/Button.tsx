@@ -2,16 +2,14 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/utils/cn';
 
-type Variant = 'primary' | 'secondary' | 'inverse';
+type Variant = 'primary' | 'secondary';
 
 const base =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border px-5 py-2.5 text-base font-medium leading-tight transition-[color,background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.98] [&_svg]:size-[1.125rem] [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-6 py-2.5 text-base font-semibold leading-tight transition-[color,background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.98] [&_svg]:size-[1.125rem] [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200';
 
 const variants: Record<Variant, string> = {
-  primary: 'sheen group/button border-transparent bg-brand-solid text-white shadow-card hover:bg-brand-solid-hover',
-  secondary: 'border-line-strong/60 bg-surface/70 text-ink hover:border-brand hover:text-brand-text',
-  // For use on the deep contact panel.
-  inverse: 'sheen border-transparent bg-white text-(--on-panel) hover:bg-(--on-panel-hover) focus-visible:outline-white',
+  primary: 'border-white/10 bg-brand-solid text-on-brand shadow-[0_10px_30px_-12px_var(--brand)] hover:bg-brand-solid-hover',
+  secondary: 'border-line-strong/50 bg-surface/50 text-ink hover:border-brand hover:text-brand-text',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -2,6 +2,7 @@ import { Expand, Monitor, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '@/text';
 import type { Project } from '@/types/content';
+import { cn } from '@/utils/cn';
 import { ImageViewer } from './ImageViewer';
 import { PictureSwitch } from './PictureSwitch';
 import { availableImages } from './project-images';
@@ -18,13 +19,14 @@ export function ProjectStage({ project }: { project: Project }) {
       project={project}
       index={index}
       eager
-      className="lg:aspect-[16/10]"
+      className={cn('rounded-[22px] shadow-lift', image && 'lg:aspect-[2/1]')}
       style={{ viewTransitionName: `picture-${project.slug}` }}
     />
   );
   if (!image) {
     return (
-      <figure>
+      // A drawing keeps its own shape, so nothing is cut off. The note stands beside it on a laptop.
+      <figure className="items-end gap-8 lg:grid lg:grid-cols-[minmax(0,54rem)_minmax(0,1fr)]">
         {media}
         <figcaption className="mt-3 text-[0.9375rem] text-muted">{t('gallery.illustration')}</figcaption>
       </figure>
@@ -38,7 +40,7 @@ export function ProjectStage({ project }: { project: Project }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t('gallery.open', { index: index + 1, total: images.length, alt: image.alt })}
-        className="group relative block w-full cursor-zoom-in rounded-[14px]"
+        className="group relative block w-full cursor-zoom-in rounded-[22px]"
       >
         {media}
         <span

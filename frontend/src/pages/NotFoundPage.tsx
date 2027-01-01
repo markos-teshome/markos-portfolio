@@ -9,6 +9,7 @@ export function NotFoundPage() {
   useSeo({ title: `${t('seo.notFound.title')} | ${profile.fullName}`, description: t('seo.notFound.description') }, true);
   return (
     <ErrorState
+      code={t('states.notFoundCode')}
       title={t('states.notFoundTitle')}
       action={
         <>

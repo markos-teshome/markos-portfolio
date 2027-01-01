@@ -6,6 +6,7 @@ import { usePortfolio } from '@/context/portfolio-context';
 import { useTheme } from '@/context/theme-context';
 import { cn } from '@/utils/cn';
 import { mainLinks, moreLinks } from './navigation';
+import { PALETTE_EVENT } from './palette';
 
 interface Command {
   id: string;
@@ -17,10 +18,8 @@ interface Command {
   run: () => void;
 }
 
-const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgent);
-
 /**
- * Search and commands, opened with Ctrl+K or Cmd+K. Built on a native modal
+ * Search and commands, opened with Ctrl+K or Cmd+K, or from the footer. Built on a native modal
  * dialog, which handles focus trapping, Escape and returning focus on close.
  */
 export function CommandPalette() {
@@ -50,7 +49,11 @@ export function CommandPalette() {
       else if (!document.querySelector('dialog[open]')) open();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(PALETTE_EVENT, open);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(PALETTE_EVENT, open);
+    };
   }, []);
 
   const commands = useMemo<Command[]>(() => {
@@ -127,104 +130,91 @@ export function CommandPalette() {
   };
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={open}
-        aria-label={t('palette.open')}
-        aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K"
-        title={`${t('palette.open')} (${isMac ? '⌘' : 'Ctrl'} K)`}
-        className="grid size-11 place-items-center rounded-[10px] text-muted transition-colors hover:bg-brand-faint hover:text-ink"
-      >
-        <Search aria-hidden className="size-5" />
-      </button>
-      <dialog
-        ref={dialog}
-        aria-label={t('palette.title')}
-        onClick={(event) => event.target === dialog.current && dialog.current?.close()}
-        className="modal mx-auto mb-auto mt-[12vh] max-h-[70dvh] w-[min(40rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift open:flex open:flex-col"
-      >
-        <div className="flex items-center gap-3 border-b border-line pl-4 pr-2">
-          <Search aria-hidden className="size-5 shrink-0 text-muted" />
-          <input
-            type="text"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls={listId}
-            aria-activedescendant={shown.length > 0 ? optionId(active) : undefined}
-            aria-autocomplete="list"
-            aria-label={t('palette.placeholder')}
-            placeholder={t('palette.placeholder')}
-            autoComplete="off"
-            autoFocus
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActive(0);
-              list.current?.scrollTo({ top: 0 });
-            }}
-            onKeyDown={onKeyDown}
-            className="min-h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
-          />
-          <button
-            type="button"
-            aria-label={t('palette.close')}
-            onClick={() => dialog.current?.close()}
-            className="grid size-11 shrink-0 place-items-center rounded-[10px] text-muted hover:bg-bg-alt hover:text-ink"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-        </div>
-        <ul ref={list} id={listId} role="listbox" aria-label={t('palette.results')} className="min-h-0 flex-1 overflow-y-auto p-2">
-          {groups.map((group) => (
-            <li key={group} role="presentation">
-              <p role="presentation" className="px-3 pb-1 pt-3 text-sm text-muted">
-                {group}
-              </p>
-              <ul role="group" aria-label={group}>
-                {shown.map((command, index) => {
-                  if (command.group !== group) return null;
-                  const Icon = command.icon;
-                  return (
-                    <li
-                      key={command.id}
-                      id={optionId(index)}
-                      role="option"
-                      aria-selected={index === active}
-                      onClick={() => choose(command)}
-                      onPointerMove={() => setActive(index)}
-                      className={cn(
-                        'flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 leading-snug',
-                        index === active && 'bg-brand-faint',
-                      )}
-                    >
-                      <Icon aria-hidden className="size-[1.125rem] shrink-0 text-brand-text" />
-                      {command.label}
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-        </ul>
-        {shown.length === 0 && (
-          <p role="status" className="px-5 pb-8 pt-4 text-center text-muted">
-            {t('palette.empty')}
-          </p>
-        )}
-        <p aria-hidden className="hidden gap-5 border-t border-line px-5 py-2.5 text-sm text-muted md:flex">
-          <span>
-            <kbd className="font-mono">↑↓</kbd> {t('palette.move')}
-          </span>
-          <span>
-            <kbd className="font-mono">Enter</kbd> {t('palette.select')}
-          </span>
-          <span>
-            <kbd className="font-mono">Esc</kbd> {t('palette.dismiss')}
-          </span>
+    <dialog
+      ref={dialog}
+      aria-label={t('palette.title')}
+      onClick={(event) => event.target === dialog.current && dialog.current?.close()}
+      className="modal mx-auto mb-auto mt-[12vh] max-h-[70dvh] w-[min(40rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift open:flex open:flex-col"
+    >
+      <div className="flex items-center gap-3 border-b border-line pl-4 pr-2">
+        <Search aria-hidden className="size-5 shrink-0 text-muted" />
+        <input
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={listId}
+          aria-activedescendant={shown.length > 0 ? optionId(active) : undefined}
+          aria-autocomplete="list"
+          aria-label={t('palette.placeholder')}
+          placeholder={t('palette.placeholder')}
+          autoComplete="off"
+          autoFocus
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActive(0);
+            list.current?.scrollTo({ top: 0 });
+          }}
+          onKeyDown={onKeyDown}
+          className="min-h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+        />
+        <button
+          type="button"
+          aria-label={t('palette.close')}
+          onClick={() => dialog.current?.close()}
+          className="grid size-11 shrink-0 place-items-center rounded-[10px] text-muted hover:bg-bg-alt hover:text-ink"
+        >
+          <X aria-hidden className="size-5" />
+        </button>
+      </div>
+      <ul ref={list} id={listId} role="listbox" aria-label={t('palette.results')} className="min-h-0 flex-1 overflow-y-auto p-2">
+        {groups.map((group) => (
+          <li key={group} role="presentation">
+            <p role="presentation" className="px-3 pb-1 pt-3 text-sm text-muted">
+              {group}
+            </p>
+            <ul role="group" aria-label={group}>
+              {shown.map((command, index) => {
+                if (command.group !== group) return null;
+                const Icon = command.icon;
+                return (
+                  <li
+                    key={command.id}
+                    id={optionId(index)}
+                    role="option"
+                    aria-selected={index === active}
+                    onClick={() => choose(command)}
+                    onPointerMove={() => setActive(index)}
+                    className={cn(
+                      'flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 leading-snug',
+                      index === active && 'bg-brand-faint',
+                    )}
+                  >
+                    <Icon aria-hidden className="size-[1.125rem] shrink-0 text-brand-text" />
+                    {command.label}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      {shown.length === 0 && (
+        <p role="status" className="px-5 pb-8 pt-4 text-center text-muted">
+          {t('palette.empty')}
         </p>
-      </dialog>
-    </>
+      )}
+      <p aria-hidden className="hidden gap-5 border-t border-line px-5 py-2.5 text-sm text-muted md:flex">
+        <span>
+          <kbd className="font-mono">↑↓</kbd> {t('palette.move')}
+        </span>
+        <span>
+          <kbd className="font-mono">Enter</kbd> {t('palette.select')}
+        </span>
+        <span>
+          <kbd className="font-mono">Esc</kbd> {t('palette.dismiss')}
+        </span>
+      </p>
+    </dialog>
   );
 }

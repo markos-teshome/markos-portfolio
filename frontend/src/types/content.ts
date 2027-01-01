@@ -21,11 +21,15 @@ export interface Profile {
   nativeName: string;
   /** Short job title, e.g. for the footer and structured data. */
   role: string;
+  /** The large sentence of the homepage. Asterisks mark the words to stress. */
   headline: string;
-  /** Shown in turn under the job title in the hero, and as a list on the About page. */
+  /** Listed on the About page. */
   identities: string[];
   languages: { name: string; level: string }[];
   intro: string;
+  /** Short facts below the headline. */
+  focus?: string;
+  exploring?: string;
   /** Replaces the hero photo in public/images. Set in the dashboard. */
   portrait?: ContentImage;
   /** Optional second photo for the About page, e.g. from graduation. */

@@ -1,4 +1,4 @@
-import type { Experience, Project, ProjectCategory, ProjectStatus, Technology } from '@/types/content';
+import type { Experience, Project, ProjectCategory, ProjectStatus, Technology, TechnologyGroup } from '@/types/content';
 import { monthIndex, slugify } from './format';
 
 export interface ProjectFilters {
@@ -22,6 +22,14 @@ export function usesTechnology(names: string[], technology: Technology): boolean
   return names.some((name) => accepted.has(name));
 }
 
+/** Categories nobody has to set: a project belongs to them when it uses a technology of that group. */
+const DERIVED = ['frontend', 'backend'];
+
+function inCategory(project: Project, id: string, technologies: Technology[]): boolean {
+  if (project.categories.includes(id)) return true;
+  return DERIVED.includes(id) && technologies.some((item) => item.group === id && usesTechnology(project.technologies, item));
+}
+
 /** Applies every filter, then sorts. Projects without dates go last when sorting by date. */
 export function filterProjects(
   projects: Project[],
@@ -33,7 +41,7 @@ export function filterProjects(
   const categoryName = (id: string) => lookups.categories.find((item) => item.id === id)?.name ?? id;
 
   const shown = projects.filter((project) => {
-    if (filters.category && !project.categories.includes(filters.category)) return false;
+    if (filters.category && !inCategory(project, filters.category, lookups.technologies)) return false;
     if (technology && !usesTechnology(project.technologies, technology)) return false;
     if (filters.status && project.status !== filters.status) return false;
     if (filters.featured && !project.featured) return false;
@@ -62,10 +70,17 @@ export function filterProjects(
 }
 
 /** Filter choices that would return at least one project. */
-export function filterOptions(projects: Project[], categories: ProjectCategory[], technologies: Technology[]) {
+export function filterOptions(
+  projects: Project[],
+  categories: ProjectCategory[],
+  technologies: Technology[],
+  groups: TechnologyGroup[] = [],
+) {
   const statuses: ProjectStatus[] = ['live', 'completed', 'in-development'];
   return {
-    categories: categories.filter((item) => projects.some((project) => project.categories.includes(item.id))),
+    categories: [...categories, ...groups.filter((group) => DERIVED.includes(group.id))].filter((item) =>
+      projects.some((project) => inCategory(project, item.id, technologies)),
+    ),
     technologies: technologies
       .filter((item) => projects.some((project) => usesTechnology(project.technologies, item)))
       .sort((a, b) => a.name.localeCompare(b.name)),

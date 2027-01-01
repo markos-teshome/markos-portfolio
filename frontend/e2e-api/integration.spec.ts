@@ -312,7 +312,7 @@ test('every page works with the API, and a failed load can be retried', async ({
     await expect(page.locator('h1'), path).toBeVisible();
   }
   await page.goto('/');
-  await expect(page.getByRole('img', { name: /typing on a laptop/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /navy suit/ })).toBeVisible();
   expect(problems).toEqual([]);
 
   await page.route('**/api/v1/**', (route) => route.abort());

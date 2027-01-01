@@ -64,20 +64,24 @@ interface Props {
   /** Which picture to show. The first one is the cover, chosen in the dashboard. */
   index?: number;
   eager?: boolean;
+  /** Very small and only decoration: one bare picture. */
+  thumbnail?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
 
 /** A screenshot in a browser or phone frame, or the project's illustration while there are none. */
-export function ProjectMedia({ project, index = 0, eager, className, style }: Props) {
+export function ProjectMedia({ project, index = 0, eager, thumbnail, className, style }: Props) {
   const images = availableImages(project);
   const image = images[index] ?? images[0];
   // Phones are shown together in the cover, and one at a time when chosen.
   const phones = index === 0 ? images.filter((item) => item.device === 'mobile') : [image];
   return (
-    <div style={style} className={cn('relative aspect-[3/2] overflow-hidden rounded-[14px] bg-(--t-bg)', tintOf(project.art), className)}>
-      <div className="size-full transition-transform duration-500 ease-(--ease) group-hover:scale-[1.025]">
-        {image?.device === 'mobile' ? (
+    <div style={style} className={cn('relative aspect-[3/2] overflow-hidden rounded-[18px] border border-line bg-(--t-bg)', tintOf(project.art), className)}>
+      <div className="size-full transition-transform duration-500 ease-(--ease) group-hover:scale-[1.02]">
+        {thumbnail && image ? (
+          <img src={image.src} alt="" loading="lazy" className="size-full object-cover object-top" />
+        ) : image?.device === 'mobile' ? (
           <PhonePictures images={phones} />
         ) : image ? (
           <DesktopPicture key={image.src} image={image} eager={eager} />

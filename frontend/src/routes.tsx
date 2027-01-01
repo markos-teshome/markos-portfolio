@@ -13,6 +13,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: 'about', lazy: async () => ({ Component: (await import('@/pages/AboutPage')).AboutPage }) },
+      { path: 'skills', lazy: async () => ({ Component: (await import('@/pages/SkillsPage')).SkillsPage }) },
       { path: 'projects', lazy: async () => ({ Component: (await import('@/pages/ProjectsPage')).ProjectsPage }) },
       {
         path: 'projects/:slug',
@@ -20,6 +21,9 @@ export const routes: RouteObject[] = [
       },
       { path: 'experience', lazy: async () => ({ Component: (await import('@/pages/ExperiencePage')).ExperiencePage }) },
       { path: 'academic', lazy: async () => ({ Component: (await import('@/pages/AcademicPage')).AcademicPage }) },
+      { path: 'credentials', lazy: async () => ({ Component: (await import('@/pages/CredentialsPage')).CredentialsPage }) },
+      { path: 'leadership', lazy: async () => ({ Component: (await import('@/pages/LeadershipPage')).LeadershipPage }) },
+      { path: 'services', lazy: async () => ({ Component: (await import('@/pages/ServicesPage')).ServicesPage }) },
       { path: 'resume', lazy: async () => ({ Component: (await import('@/pages/ResumePage')).ResumePage }) },
       { path: 'academic-cv', lazy: async () => ({ Component: (await import('@/pages/AcademicCvPage')).AcademicCvPage }) },
       { path: 'contact', lazy: async () => ({ Component: (await import('@/pages/ContactPage')).ContactPage }) },

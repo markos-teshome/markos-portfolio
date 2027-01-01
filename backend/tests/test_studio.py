@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import Permission
+from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.test import override_settings
 from django.urls import reverse
@@ -304,13 +305,33 @@ class EnglishOnlyTests(StudioTestCase):
 
 
 class RedesignTextTests(StudioTestCase):
+    def test_research_and_machine_learning_are_added_once(self):
+        research = m.ResearchContent.objects.create(statement="My own statement")
+        ai = m.TechnologyGroup.objects.create(key="ai", name="My AI group", published=True)
+        for name in ("PyTorch", "Computer Vision"):
+            m.Technology.objects.create(name=name, group=ai, exploring=True, published=True)
+        call_command("apply_redesign_text", stdout=StringIO())
+        research.refresh_from_db()
+        ai.refresh_from_db()
+        self.assertEqual((research.statement, ai.name), ("My own statement", "My AI group"))
+        self.assertEqual(set(research.interests.values_list("key", flat=True)), {"computer-vision", "agriculture"})
+        self.assertEqual(m.Technology.objects.get(name="PyTorch").group.key, "machine-learning")
+        self.assertEqual(m.Technology.objects.get(name="Computer Vision").group, ai)
+
+        # Later decisions in the dashboard stay.
+        m.Technology.objects.filter(name="PyTorch").update(group=ai)
+        research.interests.filter(key="agriculture").update(published=False)
+        call_command("apply_redesign_text", stdout=StringIO())
+        self.assertEqual(m.Technology.objects.get(name="PyTorch").group, ai)
+        self.assertFalse(research.interests.get(key="agriculture").published)
+
     def test_only_untouched_texts_change(self):
-        m.Highlight.objects.create(key="cgpa", value="3.85", label="CGPA", detail="BSc", icon="graduation")
+        m.Highlight.objects.create(key="cgpa", value="3.85", label="Academic GPA", detail="BSc", icon="graduation")
         m.Highlight.objects.create(key="rank", value="2nd", label="My own words", detail="2026", icon="award")
         for _ in range(2):  # Running it again changes nothing more.
             call_command("apply_redesign_text", stdout=StringIO())
             labels = dict(m.Highlight.objects.values_list("key", "label"))
-            self.assertEqual(labels, {"cgpa": "Academic GPA", "rank": "My own words"})
+            self.assertEqual(labels, {"cgpa": "CGPA", "rank": "My own words"})
 
     def test_portrait_is_public_once_and_a_chosen_one_stays(self):
         from content.management.commands.apply_redesign_text import OLD_BIO
@@ -322,12 +343,19 @@ class RedesignTextTests(StudioTestCase):
         with TemporaryDirectory() as folder:
             photo = Path(folder) / "photo.png"
             Image.new("RGB", (900, 900), "navy").save(photo)
-            call_command("apply_redesign_text", portrait=photo, formal=photo, stdout=StringIO())
+            former = m.Picture(title="Homepage portrait", alt="At a desk", published=True)
+            former.image = ContentFile(photo.read_bytes(), name="desk.png")
+            former.save()
+            m.Profile.objects.update(portrait=former)
+            for _ in range(2):  # Running it again changes nothing more.
+                call_command("apply_redesign_text", portrait=photo, stdout=StringIO())
             profile.refresh_from_db()
+            former.refresh_from_db()
             self.assertEqual((len(profile.about_short.split("\n")), profile.identities), (4, "My own words"))
-            self.assertIn("typing on a laptop", self.get("profile")["portrait"]["alt"])
-            self.assertEqual(m.Picture.objects.get(title="Formal portrait").public_token, "")
+            self.assertIn("navy suit", self.get("profile")["portrait"]["alt"])
+            self.assertEqual((former.published, former.public_token, bool(former.image)), (False, "", True))
             other = m.Picture.objects.get(title="Formal portrait")
+            m.Picture.objects.filter(pk=other.pk).update(title="My choice")
             m.Profile.objects.update(portrait=other)
             call_command("apply_redesign_text", portrait=photo, stdout=StringIO())
         profile.refresh_from_db()
