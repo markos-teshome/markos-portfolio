@@ -8,6 +8,7 @@ export const forms = {
     openAsEmail: 'Open as email',
     send: 'Send message',
     sending: 'Sending',
+    sendingSlow: 'This takes longer than usual. The server may still be starting, so keep this page open. Your message is not confirmed yet.',
     draftNote: 'This opens a draft in your email app. Nothing is sent until you send it there.',
     stored: 'Your message is stored privately so that I can reply. I plan to delete messages after {{days}} days.',
     sentToast: 'Message received.',

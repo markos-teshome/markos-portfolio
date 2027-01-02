@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { t } from '@/text';
 import { Button } from '@/components/ui/Button';
 import { useCopy } from '@/hooks/useCopy';
+import { useSlow } from '@/hooks/useSlow';
 import { useApi } from '@/services/config';
 import {
   ContactError,
@@ -72,6 +73,8 @@ export function ContactForm({ recipient, defaults, retentionDays }: Props) {
     resolver: zodResolver(contactSchema),
     defaultValues: { name: '', email: '', subject: '', message: '', ...defaults },
   });
+
+  const slow = useSlow(isSubmitting);
 
   const errorFor = (field: keyof ContactValues) => {
     const key = errors[field]?.message as ContactErrorKey | undefined;
@@ -155,6 +158,7 @@ export function ContactForm({ recipient, defaults, retentionDays }: Props) {
         </Button>
         {!useApi && <p className="mt-3 text-[0.9375rem] text-muted">{t('forms.contact.draftNote')}</p>}
         <div role="status">
+          {slow && <p className="fade-in mt-3 text-[0.9375rem] text-muted">{t('forms.contact.sendingSlow')}</p>}
           {outcome?.status === 'sent' && (
             <p className="fade-in mt-5 rounded-xl border border-positive/50 bg-positive/8 p-4 font-medium">{t('forms.contact.sent')}</p>
           )}

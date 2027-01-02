@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react';
 import { t } from '@/text';
 import { site } from '@/config/site';
+import { useSlow } from '@/hooks/useSlow';
 import { Backdrop } from './Backdrop';
 import { Button } from './Button';
 import { Container } from './Container';
 
 /** Shaped like a page, so the layout does not jump when content arrives. */
 export function LoadingState() {
+  const slow = useSlow(true);
   return (
     <Container className="min-h-dvh py-24">
-      <p role="status" className="flex items-center gap-4 text-muted">
+      <div role="status" className="text-muted">
+      <p className="flex items-center gap-4">
         <svg viewBox="0 0 120 24" fill="none" aria-hidden className="h-6 w-28 shrink-0">
           <path d="M6 12H42L60 5H78L114 12" stroke="var(--line-strong)" opacity="0.5" />
           <path d="M6 12H42L60 5H78L114 12" pathLength={100} className="signal" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
@@ -19,6 +22,8 @@ export function LoadingState() {
         </svg>
         {t('states.loading')}
       </p>
+      {slow && <p className="fade-in mt-3 max-w-prose">{t('states.waking')}</p>}
+      </div>
       <div aria-hidden className="mt-10 animate-pulse space-y-4">
         <div className="h-14 max-w-xl rounded-[10px] bg-bg-alt" />
         <div className="h-14 max-w-md rounded-[10px] bg-bg-alt" />

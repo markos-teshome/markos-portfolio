@@ -27,6 +27,10 @@ backend/var/
 backend/media/
 backend/staticfiles/
 
+# Values for deployment, and database exports
+*-values.env
+*.dump
+
 # Local databases
 *.sqlite3
 *.sqlite3-journal

@@ -1,53 +1,30 @@
 """
 Uploaded files.
 
-Originals and resized versions are private, in PRIVATE_MEDIA_ROOT, under random names. Publishing
-copies the approved versions to MEDIA_ROOT under a second random name (the public token), and
-unpublishing clears the token and deletes the copy. An address stops working as soon as its token
-is cleared, even if deleting the file fails.
+Originals and resized versions are private and have random names. Publishing copies the approved
+versions to a separate place under a second random name (the public token), and unpublishing clears the token and deletes the copy. An address stops working as soon as its token
+is cleared, even if deleting the file fails. storage.py decides where the files are.
 """
 import logging
 import re
-import shutil
-import time
 import uuid
 import warnings
 from io import BytesIO
-from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from django.core.files.storage import FileSystemStorage
-from django.utils.deconstruct import deconstructible
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PyPdfError
+
+from .storage import PrivateStorage, private_files, public_files
 
 logger = logging.getLogger(__name__)
 
 IMAGE_TYPES = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 TOKEN = re.compile(r"^[0-9a-f]{32}$")
 PHONE = re.compile(r"(?:\+|00)\d[\d\s().-]{7,}\d|\b0[79]\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}\b")
-
-
-@deconstructible
-class PrivateStorage(FileSystemStorage):
-    """Has no public address on purpose."""
-
-    def __init__(self):
-        super().__init__()
-
-    @property
-    def base_location(self):
-        return str(settings.PRIVATE_MEDIA_ROOT)
-
-    @property
-    def location(self):
-        return str(Path(settings.PRIVATE_MEDIA_ROOT).resolve())
-
-    def url(self, name):
-        return ""
 
 
 def new_token() -> str:
@@ -89,9 +66,9 @@ def validate_image(file) -> None:
 
 
 def _clean_pixels(image: Image.Image) -> Image.Image:
-    """Turned the right way up, in standard colours, with nothing but pixels left."""
+    """Turned the right way up, in standard colours, with nothing but pixels left. Works in place: a small server has no room for copies of a large picture."""
     profile = image.info.get("icc_profile")
-    image = ImageOps.exif_transpose(image)
+    ImageOps.exif_transpose(image, in_place=True)
     has_alpha = "A" in image.getbands() or "transparency" in image.info
     mode = "RGBA" if has_alpha else "RGB"
     if profile and image.mode in ("RGB", "RGBA"):
@@ -100,7 +77,8 @@ def _clean_pixels(image: Image.Image) -> Image.Image:
             image = ImageCms.profileToProfile(image, source, ImageCms.createProfile("sRGB"), outputMode=image.mode)
         except (ImageCms.PyCMSError, OSError):
             pass  # A damaged colour profile. The pixels are still usable.
-    image = image.convert(mode)
+    if image.mode != mode:
+        image = image.convert(mode)
     image.info.clear()
     return image
 
@@ -113,10 +91,10 @@ def public_widths(width: int) -> list[int]:
 
 def prepare_image(record) -> None:
     """Names a new upload and creates its resized versions. Called while the record is being saved."""
-    image = _open_image(record.image)
+    pixels = _open_image(record.image)
     record.folder = new_token()
-    record.image.name = f"original.{IMAGE_TYPES[image.format]}"
-    pixels = _clean_pixels(image)
+    record.image.name = f"original.{IMAGE_TYPES[pixels.format]}"
+    pixels = _clean_pixels(pixels)
     record.width, record.height = pixels.size
     storage = PrivateStorage()
     for width in public_widths(record.width):
@@ -184,42 +162,39 @@ def pdf_path(record, filename: str) -> str:
     return f"documents/{new_token()}.pdf"
 
 
-def _write_public_pdf(source: Path, target: Path) -> None:
+def _public_pdf(source: bytes) -> bytes:
     """Copies only the pages: no author, no editing history, no attachments."""
-    writer = PdfWriter()
-    for page in PdfReader(source).pages:
+    writer, output = PdfWriter(), BytesIO()
+    for page in PdfReader(BytesIO(source)).pages:
         writer.add_page(page)
     writer.metadata = None
-    with target.open("wb") as output:
-        writer.write(output)
+    writer.write(output)
+    return output.getvalue()
 
 
 # --- Public copies --------------------------------------------------------
-
-
-def _public_root() -> Path:
-    root = Path(settings.MEDIA_ROOT)
-    root.mkdir(parents=True, exist_ok=True)
-    return root
 
 
 def public_url(token: str, name: str) -> str:
     return f"{settings.PUBLIC_BASE_URL}/media/{token}/{name}"
 
 
+def public_names(record) -> list[str]:
+    """The files that make up the approved copy of a record. Nothing else is ever served."""
+    return [record.public_name] if record.media_kind == "pdf" else [f"{width}.webp" for width in public_widths(record.width)]
+
+
 def _publish(record) -> None:
-    token = new_token()
-    folder = _public_root() / token
-    folder.mkdir()
+    token, private, public = new_token(), private_files(), public_files()
     try:
-        private = Path(settings.PRIVATE_MEDIA_ROOT)
-        if record.media_kind == "pdf":
-            _write_public_pdf(private / record.pdf.name, folder / record.public_name)
-        else:
-            for width in public_widths(record.width):
-                shutil.copyfile(private / "images" / record.folder / f"{width}.webp", folder / f"{width}.webp")
+        for name in public_names(record):
+            if record.media_kind == "pdf":
+                data = _public_pdf(private.read(record.pdf.name))
+            else:
+                data = private.read(f"images/{record.folder}/{name}")
+            public.write(f"{token}/{name}", data)
     except Exception:
-        shutil.rmtree(folder, ignore_errors=True)
+        delete_public(token)
         raise
     type(record)._base_manager.filter(pk=record.pk).update(public_token=token)
 
@@ -249,25 +224,22 @@ def sync_public_files() -> dict[str, int]:
                     done["failed"] += 1
         active.update(model._base_manager.exclude(public_token="").values_list("public_token", flat=True))
 
-    for folder in _public_root().iterdir():
+    for folder, age in public_files().folders().items():
         # Left over from an interrupted run. Recent ones may belong to a save that is still in progress.
-        if folder.name not in active and folder.is_dir() and time.time() - folder.stat().st_mtime > 300:
-            delete_public(folder.name)
+        if folder not in active and age > 300:
+            delete_public(folder)
     return done
 
 
 def delete_public(token: str) -> None:
+    """The address already stopped working when the token was cleared. A copy left behind is removed by the next run."""
     if TOKEN.match(token):  # Only folders this module could have created are ever removed.
-        shutil.rmtree(_public_root() / token, ignore_errors=True)
+        try:
+            public_files().remove(token)
+        except OSError as error:
+            logger.warning("A public copy could not be deleted yet: %s", error)
 
 
 def delete_private(path: str) -> None:
     """Removes the private files of a deleted or replaced upload."""
-    root = Path(settings.PRIVATE_MEDIA_ROOT).resolve()
-    target = (root / path).resolve()
-    if not path or target == root or root not in target.parents:
-        return
-    if target.is_dir():
-        shutil.rmtree(target, ignore_errors=True)
-    else:
-        target.unlink(missing_ok=True)
+    private_files().remove(path)

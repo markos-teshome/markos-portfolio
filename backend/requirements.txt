@@ -12,6 +12,8 @@ pillow==13.0.0
 pypdf==7.4.2
 psycopg[binary]==3.3.11
 dj-database-url==3.2.0
+certifi==2026.11.20
 whitenoise==6.12.0
 waitress==3.0.2
+boto3==1.45.11
 tzdata==2026.6

@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { runnerImport, type Plugin } from 'vite';
+import { isHostStatus, NotAwakeError, patiently } from '../src/services/patience.ts';
 import type { PortfolioContent } from '../src/types/content.ts';
 import type * as Prepare from '../src/services/prepare.ts';
 
@@ -16,12 +17,25 @@ export async function loadPublishedContent() {
   return { content: prepare.prepareContent(data.source), dependencies: [...dependencies, path('data/index.ts')] };
 }
 
-/** What the published site needs from the API at build time. Fails the build rather than using local content. */
-export async function fetchPublishedRoutes(apiBaseUrl: string) {
+/**
+ * What the published site needs from the API at build time. Fails the build rather than using local content.
+ * A hosted server may be asleep when the build starts, so it gets a few minutes.
+ */
+export async function fetchPublishedRoutes(apiBaseUrl: string, patience = apiBaseUrl.startsWith('https:') ? 240_000 : 0) {
   const load = async (path: string) => {
-    const response = await fetch(new URL(path, apiBaseUrl), { signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    if (!response?.ok) throw new Error(`The build needs ${new URL(path, apiBaseUrl)}, which did not answer correctly.`);
-    return response.json() as Promise<unknown>;
+    const url = new URL(path, apiBaseUrl);
+    const ask = async () => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(60_000), headers: { Accept: 'application/json' } }).catch(() => null);
+      if (!response || isHostStatus(response.status)) throw new NotAwakeError();
+      if (!response.ok) throw new Error(`status ${response.status}`);
+      const body = await response.json().catch(() => null);
+      if (body === null || typeof body !== 'object') throw new NotAwakeError();
+      return body as unknown;
+    };
+    return patiently(ask, { patience, pause: 5000 }).catch((error: unknown) => {
+      const reason = error instanceof NotAwakeError ? 'no usable answer' : String((error as Error).message);
+      throw new Error(`The build needs ${url}, which did not answer correctly (${reason}).`);
+    });
   };
   const [projects, profile] = await Promise.all([load('projects/?lang=en'), load('profile/?lang=en')]);
   return { projects, profile } as Pick<PortfolioContent, 'projects' | 'profile'>;

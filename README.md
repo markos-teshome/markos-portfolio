@@ -86,13 +86,20 @@ the message.
 
 ## Hosting
 
-`frontend/vercel.json` handles direct visits to nested routes. When importing the repository into
-Vercel, set the root directory to `frontend`.
+| Part | Provider | Root directory |
+| --- | --- | --- |
+| Site | Vercel, settings in `frontend/vercel.json` | `frontend` |
+| API and dashboard | Render, `bash build.sh` and `bash start.sh` | `backend` |
+| Database and private files | Neon | |
+
+Vercel needs `VITE_API_BASE_URL` and `VITE_SITE_URL`, and the build stops without them. It reads the published projects from the
+API, so the API must be online first. Rebuild after adding or renaming a project, so that search engines and link previews get
+its title. Visitors see content changes without a rebuild.
 
 ## Backend
 
 Django REST Framework API and a private dashboard for all content, with SQLite for development and PostgreSQL for
-production. Setup, commands and the production checklist are in [backend/README.md](backend/README.md).
+production. Setup, commands and the production notes are in [backend/README.md](backend/README.md).
 
 | Command (in `frontend/`) | Content from |
 | --- | --- |

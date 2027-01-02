@@ -105,20 +105,28 @@ cd ..\frontend; npm.cmd run test:api               # browser tests with a dispos
 
 `compare_content.mjs` is for checking a fresh import. It reports every edit made in the dashboard as a difference.
 
-## Production checklist
+## Production
 
-Not deployed yet. Start with `DJANGO_SETTINGS_MODULE=config.settings.production` and the values listed in
-`.env.example`. Django refuses to start if one is missing or not https.
+Render runs Django, Neon holds PostgreSQL and the private bucket, Vercel serves the site. Settings:
+`config.settings.production`, which refuses to start when a value from `.env.example` is missing or unsafe.
 
-1. Create the PostgreSQL database, then run `migrate`, `createcachetable`, `collectstatic` and `createsuperuser`.
-2. Run `waitress-serve` (or another WSGI server) with `config.wsgi:application`, behind a proxy that provides HTTPS.
-   Set `TRUSTED_PROXIES` to the number of proxies, and make sure they overwrite `X-Forwarded-For` and
-   `X-Forwarded-Proto`. Waitress also needs `--trusted-proxy`, or it removes these headers.
-3. Put `DATA_DIR` on a permanent, backed-up disk. Many hosts delete local files at every deployment.
-4. Build the frontend with `npm run build:api` and `VITE_API_BASE_URL` set to the public API address. Rebuild after
-   adding a project so that search engines and link previews get its title. Visitors see it without a rebuild.
-5. Schedule `purge_messages --delete` and database backups. Raise `HSTS_SECONDS` once HTTPS works.
-6. Set `CONTACT_NOTIFY_EMAIL` and the `EMAIL_` values if you want an email for each message.
+| File | Purpose |
+| --- | --- |
+| `build.sh` | Installs, checks and collects static files. Connects to neither the database nor the storage |
+| `start.sh` | Starts Waitress on `PORT`. Changes nothing in the database |
+| `content/storage.py` | Local folders, or the bucket when `MEDIA_S3` is set. There is no fallback between them |
+| `config/health.py` | `/healthz/`, and a 503 when the storage fails |
+| `deploy/*.example` | Placeholders for the values of Render and `prepare_neon.py` |
+| `scripts/prepare_neon.py` | Moves the local content once. Afterwards: backups, migrations and other maintenance |
+
+- Files: `originals/` and `approved/` in one private bucket. Visitors get approved copies through Django only.
+- Migrations never run by themselves. Use `scripts/prepare_neon.py --manage migrate` before deploying code that needs them.
+- `backup_data` is for the local database. `scripts/prepare_neon.py --backup` is for production.
+- `/ADMIN_PATH/connection/` shows which number `TRUSTED_PROXIES` needs.
+- All file access goes through `content/storage.py`. A new content model also needs an entry in `CONTENT` in `prepare_neon.py`.
+
+Tests of the bucket and the transfer need `pip install -r requirements-dev.txt`. The transfer tests, and the whole suite on
+PostgreSQL, also need `TEST_POSTGRES_URL`, the address of a disposable server on this computer.
 
 ## Amharic
 

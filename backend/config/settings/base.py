@@ -11,6 +11,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(env.text("DATA_DIR", str(BACKEND_DIR / "var"))).resolve()
 PRIVATE_MEDIA_ROOT = DATA_DIR / "private"
 MEDIA_ROOT = DATA_DIR / "public"
+MEDIA_S3: dict | None = None  # Production keeps files in a private bucket instead. See content/storage.py.
 
 INSTALLED_APPS = [
     "dashboard",  # First, so its templates replace those of the admin and two-factor packages.
@@ -42,6 +43,7 @@ MIDDLEWARE = [
     "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "config.health.FileStorageErrors",
 ]
 
 ROOT_URLCONF = "config.urls"

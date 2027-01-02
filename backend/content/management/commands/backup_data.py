@@ -15,7 +15,7 @@ class Command(BaseCommand):
 
     def handle(self, **options):
         if connection.vendor != "sqlite":
-            raise CommandError("This is for SQLite. Use pg_dump for PostgreSQL.")
+            raise CommandError("This is for the local SQLite database. For production: scripts/prepare_neon.py --backup.")
         folder = Path(settings.DATA_DIR) / "backups"
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / f"portfolio-{timezone.localtime():%Y-%m-%d-%H%M%S}.zip"

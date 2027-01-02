@@ -120,6 +120,7 @@ export const ui = {
   },
   states: {
     loading: 'Loading',
+    waking: 'This takes longer than usual. The server may still be starting, which can take about a minute. The page opens by itself.',
     failedTitle: 'The content did not load',
     failedText: 'Check your connection and try again. You can also email me at {{email}}.',
     retry: 'Try again',

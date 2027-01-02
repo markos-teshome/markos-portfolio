@@ -43,6 +43,7 @@ class PortfolioAdminSite(AdminSiteOTPRequiredMixin, AdminSite):
         return [
             path("activity/", private(views.activity), name="activity"),
             path("all-content/", private(views.all_content), name="all-content"),
+            path("connection/", private(views.connection), name="connection"),
             path("library/", private(views.library), name="library"),
             path("translations/", private(views.translations), name="translations"),
             path("translations/<str:model>/<int:pk>/", private(views.translate), name="translate"),

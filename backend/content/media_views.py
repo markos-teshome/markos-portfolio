@@ -1,11 +1,11 @@
-from pathlib import Path
+from io import BytesIO
 
-from django.conf import settings
 from django.http import FileResponse, Http404
 from django.views.decorators.http import require_safe
 
-from .media import TOKEN
+from .media import TOKEN, public_names
 from .models import MEDIA_MODELS
+from .storage import public_files
 
 
 @require_safe
@@ -19,13 +19,15 @@ def public_file(request, token, name):
             break
     else:
         raise Http404
-    folder = Path(settings.MEDIA_ROOT) / token
-    allowed = {file.name: file for file in folder.iterdir()} if folder.is_dir() else {}
-    if name not in allowed:
+    if name not in public_names(record):
         raise Http404
+    try:
+        data = public_files().read(f"{token}/{name}")
+    except FileNotFoundError as error:
+        raise Http404 from error
     pdf = record.media_kind == "pdf"
     response = FileResponse(
-        allowed[name].open("rb"), content_type="application/pdf" if pdf else "image/webp", as_attachment=pdf, filename=name
+        BytesIO(data), content_type="application/pdf" if pdf else "image/webp", as_attachment=pdf, filename=name
     )
     response["Cache-Control"] = "public, max-age=300"
     response["Cross-Origin-Resource-Policy"] = "cross-origin"

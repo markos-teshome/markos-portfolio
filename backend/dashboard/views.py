@@ -1,5 +1,6 @@
 """Private pages. The admin site only calls them for staff who passed two-factor sign-in."""
 import re
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -26,6 +27,7 @@ from content import serializers
 from content.media import public_widths
 from content.models import LeadershipImage, Picture, ProjectImage, Resume
 from content.publishing import blockers, notices
+from content.storage import private_files
 from content.translation import LinesField, Translatable, same_newlines
 
 from .overview import CATEGORIES, content_models, may, translation_progress, visible_log, visible_translations
@@ -57,6 +59,26 @@ def _may(request, action, model):
 
 def _page(request, template, title, **context):
     return TemplateResponse(request, template, {**admin.site.each_context(request), "title": title, **context})
+
+
+def connection(request):
+    """
+    Helps to set TRUSTED_PROXIES. Hosting providers rarely document how many proxies they use, and a
+    number that is too high would let visitors invent an address and escape the limits.
+    """
+    header = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    entries = [part.strip() for part in header.split(",") if part.strip()]
+    lines = [
+        f"TRUSTED_PROXIES is {settings.REST_FRAMEWORK['NUM_PROXIES']}.",
+        f"With it, the server takes this as your address: {BaseThrottle().get_ident(request)}",
+        "", "Addresses received, counted from the right:",
+        *[f"  {number}. {entry}" for number, entry in reversed(list(enumerate(reversed(entries), 1)))],
+        "", "Look up your own address, for example with a search for “what is my ip”.",
+        "TRUSTED_PROXIES must be the number in front of it. If it is not in the list, leave 1.",
+    ]
+    response = HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+    response["Cache-Control"] = "no-store, private"
+    return response
 
 
 def activity(request):
@@ -365,10 +387,12 @@ def preview(request, model, pk):
     return TemplateResponse(request, "dashboard/preview.html", context)
 
 
-def _private_file(path: Path, content_type: str, **options):
-    if not path.is_file():
-        raise Http404
-    response = FileResponse(path.open("rb"), content_type=content_type, **options)
+def _private_file(name: str, content_type: str, **options):
+    try:
+        data = private_files().read(name)
+    except FileNotFoundError as error:
+        raise Http404 from error
+    response = FileResponse(BytesIO(data), content_type=content_type, **options)
     response["Cache-Control"] = "no-store, private"
     return response
 
@@ -380,7 +404,7 @@ def private_image(request, model, pk):
     image = get_object_or_404(IMAGE_MODELS[model], pk=pk)
     widths = public_widths(image.width)
     width = widths[0] if request.GET.get("size") == "small" else widths[-1]
-    return _private_file(Path(settings.PRIVATE_MEDIA_ROOT) / "images" / image.folder / f"{width}.webp", "image/webp")
+    return _private_file(f"images/{image.folder}/{width}.webp", "image/webp")
 
 
 def private_pdf(request, pk):
@@ -388,5 +412,4 @@ def private_pdf(request, pk):
     resume = get_object_or_404(Resume, pk=pk)
     if not resume.pdf:
         raise Http404
-    path = Path(settings.PRIVATE_MEDIA_ROOT) / resume.pdf.name
-    return _private_file(path, "application/pdf", as_attachment=True, filename=f"draft-{resume.key}.pdf")
+    return _private_file(resume.pdf.name, "application/pdf", as_attachment=True, filename=f"draft-{resume.key}.pdf")
